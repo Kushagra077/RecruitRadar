@@ -1,0 +1,123 @@
+# 📡 RecruitRadar
+
+**A CrewAI multi-agent recruiter that screens a folder of resumes against a job
+description, scores each candidate 0–100 with auditable reasoning, drafts
+role-specific interview questions, writes personalized outreach, and tracks every
+candidate through your hiring pipeline.**
+
+> Replaces ~6 hours of manual recruiter work per role: drop in a JD + resumes,
+> get a ranked shortlist, interview kits, and ready-to-send email drafts in minutes.
+
+---
+
+## Why it's not just "an LLM wrapper"
+
+| Guarantee | How |
+| --- | --- |
+| **Explainable scores** | The 0–100 is computed in Python as a weighted sum of per-criterion sub-scores — the LLM never emits the number. Every score comes with a breakdown table: *"must-haves 50, experience 22, nice-to-haves 0, culture 8 → 80."* |
+| **Hallucination guard** | For every skill it claims a candidate has, the scorer must cite a **verbatim quote** from the resume. A fuzzy-substring check verifies the quote actually exists; unverifiable claims are dropped, flagged, **and the skill no longer counts toward the score**. |
+| **Structured outputs** | Every agent boundary is a Pydantic model (CrewAI `output_pydantic`), never parsed from free text. |
+| **Deterministic pipeline state** | Stage transitions (Screened → Shortlisted → Interviewing → …) are a rule-based state machine; the LLM only writes the human-readable "next action". |
+| **Scales** | An embedding pre-filter (cosine over Gemini embeddings) shortlists the top-M resumes so the expensive multi-agent crew runs only where it matters. |
+| **Observable** | LangSmith tracing via the LiteLLM callback — every LLM + embedding call is captured under a structured run tree. |
+
+## The agents
+
+1. **JD Analyst** (Groq) — extracts must/nice-have skills, min experience, culture signals.
+2. **Resume Scorer** (Gemini) — per-criterion 0–1 judgments + evidence-cited skill matches.
+3. **Interview Designer** (Gemini) — 3 technical + 2 behavioral questions, tied to the rubric.
+4. **Outreach Drafter** (Groq) — personalized interview invite or respectful rejection.
+5. **Tracker** (Groq) — recommends the next action and persists each candidate's journey.
+
+`Gemini for reasoning, Groq for speed.` All routed through LiteLLM so LangSmith sees everything.
+
+## Setup
+
+Requires **Python 3.12+**, **[uv](https://docs.astral.sh/uv/)**, and **Tesseract** (for scanned/image PDFs):
+
+```bash
+brew install tesseract          # macOS (Linux: apt-get install tesseract-ocr)
+uv sync                         # install all dependencies
+cp .env.example .env            # then add your keys:
+#   GEMINI_API_KEY   -> https://aistudio.google.com/apikey
+#   GROQ_API_KEY     -> https://console.groq.com/keys
+#   LANGSMITH_API_KEY (optional) -> https://smith.langchain.com
+```
+
+Generate the demo data (a sample JD + 7 resumes, including a DOCX and a scanned/OCR PDF):
+
+```bash
+uv run python scripts/generate_fixtures.py
+```
+
+## Usage
+
+**Streamlit app (primary):**
+
+```bash
+uv run streamlit run app.py
+```
+
+- **Screening tab** — upload a JD + resumes, watch progress, get a ranked table with a
+  per-candidate "why this score" breakdown, evidence quotes (fabricated ones shown struck
+  through), interview kits for the top-K, and editable email drafts. Download CSV / drafts.zip / manifest.json.
+- **Pipeline tab** — a kanban board of every tracked candidate by stage; advance stages
+  and update outreach status (persisted to SQLite, survives across runs).
+
+**Batch CLI (secondary):**
+
+```bash
+uv run python cli.py --jd data/sample_jd.md --resumes data/resumes/ \
+    --out outputs/ --shortlist-m 25 --top-k 5
+```
+
+→ writes `outputs/ranked.csv`, `outputs/drafts/<candidate>.md`, `outputs/manifest.json`.
+
+## How a score is built
+
+```
+resume ─▶ Scorer ─▶ per-criterion 0-1 + skill claims w/ quotes
+                         │
+                         ▼  guard: verify each quote exists in the resume (rapidfuzz)
+              drop unverified claims + flag them
+                         │
+                         ▼  must/nice criteria recomputed from *validated* evidence
+              total = round(100 · Σ weightᵢ · raw_scoreᵢ)      ← pure Python, reproducible
+```
+
+Drop a fabricated "Kubernetes" claim and the candidate's must-have fraction falls — so the
+guard doesn't just annotate the score, it **changes** it.
+
+## Testing
+
+```bash
+uv run pytest
+```
+
+The deterministic guarantees are locked by network-free tests: exact/reproducible scoring,
+the hallucination guard catching fabricated quotes, PDF/DOCX/OCR parsing, embedding ranking,
+the tracker state machine, and a full mocked-LLM pipeline run.
+
+## Project layout
+
+```
+app.py                     Streamlit UI (Screening + Pipeline tabs)
+cli.py                     batch CLI
+recruitradar/
+  config.py                models, weights, thresholds (env-overridable)
+  models.py                Pydantic contracts
+  parsing.py               PDF + DOCX + scanned/OCR
+  embeddings.py            Gemini-embedding cosine pre-filter
+  llm.py / observability.py  LiteLLM (Gemini/Groq) + LangSmith
+  agents.py / tasks.py / crew.py   the 5 CrewAI agents
+  scoring.py / guards.py   deterministic aggregation + hallucination guard
+  tracker/                 SQLite store + stage state machine
+  pipeline.py / export.py  orchestration + artifacts
+scripts/generate_fixtures.py   synthetic demo data
+tests/                     network-free test suite
+```
+
+## Stack
+
+CrewAI · Gemini & Groq (via LiteLLM) · Gemini embeddings · Pydantic · SQLModel/SQLite ·
+PyMuPDF + python-docx + Tesseract · rapidfuzz · LangSmith · Streamlit · uv.

@@ -10,3 +10,14 @@ wheels/
 .venv
 
 .claude
+
+# Secrets & local config
+.env
+
+# Generated artifacts
+outputs/
+*.db
+*.sqlite3
+
+# User-provided real resumes/JDs (privacy)
+data/real/

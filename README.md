@@ -8,6 +8,9 @@ candidate through your hiring pipeline.**
 > Replaces ~6 hours of manual recruiter work per role: drop in a JD + resumes,
 > get a ranked shortlist, interview kits, and ready-to-send email drafts in minutes.
 
+> 🗺️ **New here?** See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the process-flow
+> and system-architecture diagrams (rendered inline on GitHub).
+
 ---
 
 ## Why it's not just "an LLM wrapper"
@@ -115,6 +118,7 @@ recruitradar/
   pipeline.py / export.py  orchestration + artifacts
 scripts/generate_fixtures.py   synthetic demo data
 tests/                     network-free test suite
+docs/ARCHITECTURE.md       process-flow + system-architecture diagrams
 ```
 
 ## Stack

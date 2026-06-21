@@ -1,0 +1,114 @@
+"""Resilience: a single failure (bad resume, embedding outage) must never sink
+the whole batch — the run completes, the failure is flagged, and the manifest
+records what degraded. Crew + embedding calls are mocked (no network)."""
+
+from __future__ import annotations
+
+import pytest
+
+from recruitradar import crew, embeddings, pipeline
+from recruitradar.models import (
+    DraftCriterion,
+    InterviewKit,
+    JobCriteria,
+    OutreachEmail,
+    Question,
+    ResumeScoreDraft,
+    SkillMatch,
+    TrackerGuidance,
+)
+from recruitradar.parsing import ParsedDocument
+
+CRITERIA = JobCriteria(
+    title="Senior ML Engineer",
+    must_have_skills=["Python", "PyTorch"],
+    nice_to_have_skills=["Docker"],
+)
+
+GOOD = ParsedDocument(source_file="good.pdf", guessed_name="Good Grace", text="Python and PyTorch experience.")
+BAD = ParsedDocument(source_file="bad.pdf", guessed_name="Bad Bob", text="Python and PyTorch experience.")
+
+
+def _ok_draft(name):
+    return ResumeScoreDraft(
+        candidate_name=name,
+        criteria=[
+            DraftCriterion(name="must_have_skills", raw_score=0.0, reasoning="llm"),
+            DraftCriterion(name="experience", raw_score=0.8, reasoning="llm"),
+            DraftCriterion(name="nice_to_have_skills", raw_score=0.0, reasoning="llm"),
+            DraftCriterion(name="culture", raw_score=0.8, reasoning="llm"),
+        ],
+        skill_matches=[
+            SkillMatch(skill="Python", status="found", evidence_quote="Python and PyTorch experience", confidence=0.9),
+            SkillMatch(skill="PyTorch", status="found", evidence_quote="Python and PyTorch experience", confidence=0.9),
+        ],
+        summary=f"{name} summary",
+    )
+
+
+@pytest.fixture
+def mock_crew_base(monkeypatch):
+    """Mock everything except score_resume so each test can control failures there."""
+    monkeypatch.setattr(crew, "analyze_jd", lambda jd: (CRITERIA, {"total_tokens": 1}))
+    monkeypatch.setattr(
+        crew, "draft_outreach",
+        lambda criteria, s, decision: (OutreachEmail(decision=decision, subject="s", body="b"), {}),
+    )
+    monkeypatch.setattr(
+        crew, "design_interview",
+        lambda criteria, s: (
+            InterviewKit(
+                technical_questions=[Question(text="t", rationale="r", tied_to="x")] * 3,
+                behavioral_questions=[Question(text="b", rationale="r", tied_to="x")] * 2,
+            ),
+            {},
+        ),
+    )
+    monkeypatch.setattr(
+        crew, "tracker_guidance",
+        lambda s, stage: (TrackerGuidance(next_action="a", follow_up_note="f"), {}),
+    )
+
+
+def test_one_failed_resume_does_not_sink_batch(monkeypatch, mock_crew_base):
+    def score(criteria, parsed):
+        if parsed.source_file == "bad.pdf":
+            raise RuntimeError("LLM exploded")
+        return _ok_draft(parsed.guessed_name), {"total_tokens": 10}
+
+    monkeypatch.setattr(crew, "score_resume", score)
+
+    result = pipeline.run_screening("JD", [GOOD, BAD], top_k=2)
+
+    names = {r.score.candidate_name for r in result.results}
+    assert names == {"Good Grace", "Bad Bob"}  # both survive
+
+    bad = next(r for r in result.results if r.score.candidate_name == "Bad Bob")
+    good = next(r for r in result.results if r.score.candidate_name == "Good Grace")
+    assert bad.score.total_score == 0
+    assert any(f.startswith("scoring-failed:") for f in bad.score.flags)
+    assert good.score.total_score > 0  # the healthy resume scored normally
+    assert result.manifest["counts"]["failed"] == 1
+
+
+def test_empty_resume_list_is_a_clean_noop(mock_crew_base):
+    result = pipeline.run_screening("JD", [], top_k=1)
+    assert result.results == []
+    assert result.screened_out == []
+    assert result.manifest["counts"]["total"] == 0
+    assert result.manifest["counts"]["failed"] == 0
+
+
+def test_embedding_failure_degrades_gracefully(monkeypatch, mock_crew_base):
+    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: (_ok_draft(parsed.guessed_name), {}))
+
+    def boom(texts, model=None):
+        raise ConnectionError("embeddings down")
+
+    monkeypatch.setattr(embeddings, "embed_texts", boom)
+
+    # shortlist_m=1 with 2 resumes forces prefilter to actually call embed_texts.
+    result = pipeline.run_screening("JD", [GOOD, BAD], top_k=2, shortlist_m=1)
+
+    assert any(w.startswith("embedding-prefilter-failed") for w in result.manifest["warnings"])
+    assert len(result.results) >= 1  # the run still completed and produced output

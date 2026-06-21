@@ -33,11 +33,12 @@ from .models import (
     CandidateScore,
     DraftCriterion,
     JobCriteria,
+    OutreachEmail,
     ResumeScoreDraft,
     ScreeningResult,
 )
 from .observability import init_observability, traceable
-from .parsing import ParsedDocument, parse_document
+from .parsing import ParsedDocument, parse_document, safe_parse_document
 from .scoring import aggregate
 from .tracker.stages import apply_screening
 from .tracker.store import TrackerStore
@@ -120,6 +121,20 @@ def build_candidate_score(
     )
 
 
+def _zero_draft(name: str) -> ResumeScoreDraft:
+    """A blank draft for a resume the scorer couldn't process — yields a 0 score
+    with the standard four-criterion shape so a failed candidate renders normally."""
+    return ResumeScoreDraft(
+        candidate_name=name,
+        criteria=[
+            DraftCriterion(name=n, raw_score=0.0, reasoning="not assessed (scoring failed)")
+            for n in ("must_have_skills", "experience", "nice_to_have_skills", "culture")
+        ],
+        skill_matches=[],
+        summary="Scoring failed for this candidate; needs manual review.",
+    )
+
+
 def _concurrent(fn, items: list, max_workers: int, progress: Progress | None, label: str) -> list:
     out: list = [None] * len(items)
     if not items:
@@ -128,7 +143,10 @@ def _concurrent(fn, items: list, max_workers: int, progress: Progress | None, la
         futs = {ex.submit(fn, item): i for i, item in enumerate(items)}
         done = 0
         for fut in as_completed(futs):
-            out[futs[fut]] = fut.result()
+            try:
+                out[futs[fut]] = fut.result()
+            except Exception:  # noqa: BLE001 — last-resort net; workers handle their own errors
+                out[futs[fut]] = None  # one unexpected failure can't sink the whole batch
             done += 1
             _emit(progress, label, done / len(items))
     return out
@@ -160,6 +178,7 @@ def run_screening(
     init_observability()
     started = time.time()
     usages: list[dict] = []
+    warnings: list[str] = []
 
     # 1) JD analysis ------------------------------------------------------
     _emit(progress, "Analyzing job description", 0.05)
@@ -171,7 +190,11 @@ def run_screening(
     # 2) Embedding pre-filter --------------------------------------------
     _emit(progress, "Pre-filtering resumes", 0.15)
     by_file = {r.source_file: r for r in resumes}
-    ranked = prefilter(jd_text, [(r.source_file, r.text) for r in resumes], top_m=shortlist_m, model=EMBEDDING_MODEL)
+    try:
+        ranked = prefilter(jd_text, [(r.source_file, r.text) for r in resumes], top_m=shortlist_m, model=EMBEDDING_MODEL)
+    except Exception as e:  # noqa: BLE001 — embedding outage shouldn't abort the run
+        warnings.append(f"embedding-prefilter-failed: {type(e).__name__}")
+        ranked = [(r.source_file, 0.0) for r in resumes[:shortlist_m]]  # degrade: keep input order
     shortlist = [by_file[k] for k, _ in ranked]
     shortlist_files = {r.source_file for r in shortlist}
     screened_out = [r.guessed_name for r in resumes if r.source_file not in shortlist_files]
@@ -180,10 +203,15 @@ def run_screening(
     _emit(progress, "Scoring resumes", 0.2)
 
     def _score(parsed: ParsedDocument):
-        draft, u = crew.score_resume(criteria, parsed)
-        return build_candidate_score(criteria, draft, parsed, weights), u
+        try:
+            draft, u = crew.score_resume(criteria, parsed)
+            return build_candidate_score(criteria, draft, parsed, weights), u
+        except Exception as e:  # noqa: BLE001 — one bad resume must not sink the batch
+            cs = build_candidate_score(criteria, _zero_draft(parsed.guessed_name), parsed, weights)
+            cs = cs.model_copy(update={"flags": sorted({*cs.flags, f"scoring-failed: {type(e).__name__}"})})
+            return cs, {}
 
-    scored = _concurrent(_score, shortlist, MAX_CONCURRENCY, progress, "Scoring resumes")
+    scored = [x for x in _concurrent(_score, shortlist, MAX_CONCURRENCY, progress, "Scoring resumes") if x is not None]
     scores = [s for s, _ in scored]
     usages.extend(u for _, u in scored)
     scores.sort(key=lambda s: s.total_score, reverse=True)
@@ -194,11 +222,21 @@ def run_screening(
 
     def _generate(score: CandidateScore):
         decision = "invite" if score.total_score >= invite_threshold else "reject"
-        outreach, u1 = crew.draft_outreach(criteria, score, decision)
-        kit, u2 = (crew.design_interview(criteria, score) if score.source_file in top_k_files else (None, {}))
+        try:
+            outreach, u1 = crew.draft_outreach(criteria, score, decision)
+        except Exception as e:  # noqa: BLE001 — fall back to an empty draft, never crash
+            outreach = OutreachEmail(
+                decision=decision, subject=f"Regarding the {role} role", body="",
+                personalization_notes=[f"outreach-failed: {type(e).__name__}"],
+            )
+            u1 = {}
+        try:
+            kit, u2 = (crew.design_interview(criteria, score) if score.source_file in top_k_files else (None, {}))
+        except Exception:  # noqa: BLE001 — interview kit is optional; skip on failure
+            kit, u2 = None, {}
         return ScreeningResult(score=score, interview_kit=kit, outreach=outreach), [u1, u2]
 
-    generated = _concurrent(_generate, scores, MAX_CONCURRENCY, progress, "Generating")
+    generated = [x for x in _concurrent(_generate, scores, MAX_CONCURRENCY, progress, "Generating") if x is not None]
     results = [r for r, _ in generated]
     for _, us in generated:
         usages.extend(us)
@@ -216,19 +254,29 @@ def run_screening(
             )
 
     _emit(progress, "Done", 1.0)
+    failed = sum(1 for s in scores if any(f.startswith("scoring-failed:") for f in s.flags))
     manifest = {
         "role": role,
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "elapsed_seconds": round(time.time() - started, 2),
         "models": {"reasoning": REASONING_MODEL, "fast": FAST_MODEL, "embedding": EMBEDDING_MODEL},
-        "counts": {"total": len(resumes), "shortlisted": len(shortlist), "screened_out": len(screened_out), "top_k": min(top_k, len(scores))},
+        "counts": {
+            "total": len(resumes), "shortlisted": len(shortlist),
+            "screened_out": len(screened_out), "top_k": min(top_k, len(scores)),
+            "failed": failed,
+        },
+        "warnings": warnings,
         "usage": _merge_usage(usages),
     }
     return PipelineResult(role=role, criteria=criteria, results=results, screened_out=screened_out, manifest=manifest)
 
 
 def parse_inputs(jd_path: str | Path, resume_paths: list[str | Path]) -> tuple[str, list[ParsedDocument]]:
-    """Convenience for the CLI: parse a JD file + resume files into pipeline inputs."""
+    """Convenience for the CLI: parse a JD file + resume files into pipeline inputs.
+
+    The JD is parsed strictly (an unreadable JD aborts the run); resumes go through
+    ``safe_parse_document`` so a single corrupt file is flagged, not fatal.
+    """
     jd_text = parse_document(jd_path).text
-    resumes = [parse_document(p) for p in resume_paths]
+    resumes = [safe_parse_document(p) for p in resume_paths]
     return jd_text, resumes

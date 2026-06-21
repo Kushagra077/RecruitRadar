@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from recruitradar.guards import validate_evidence
+from recruitradar.guards import _quote_supported, _skill_in_resume, validate_evidence
 from recruitradar.models import SkillMatch
 
 RESUME = """\
@@ -52,3 +52,41 @@ def test_fuzzy_tolerates_minor_noise():
     validated, flags = validate_evidence(matches, RESUME)
     assert validated[0].status == "found"
     assert flags == []
+
+
+# --- Two-stage guard: quote check OR skill-keyword-in-resume check ----------
+
+
+def test_skill_keyword_stage_direct():
+    # The keyword stage matches a skill name present in the resume...
+    assert _skill_in_resume("PyTorch", RESUME, 85) is True
+    # ...and a compound skill passes if *either* slash-separated part is present.
+    assert _skill_in_resume("PyTorch / TensorFlow", RESUME, 85) is True
+    # A skill genuinely absent (both parts) does not.
+    assert _skill_in_resume("Rust / Golang", RESUME, 85) is False
+
+
+def test_compound_skill_found_via_one_part():
+    # No quote, but "PyTorch" (one half of the compound skill) is in the resume.
+    matches = [_match("PyTorch / TensorFlow", quote=None)]
+    validated, flags = validate_evidence(matches, RESUME)
+    assert validated[0].status == "found"
+    assert flags == []
+
+
+def test_keyword_rescues_paraphrased_quote():
+    # The LLM paraphrased instead of copying verbatim, so the quote check fails —
+    # but the skill keyword "AWS" is in the resume, so the claim is kept.
+    quote = "the candidate has broad AWS cloud platform expertise across teams"
+    assert _quote_supported(quote, RESUME, 85) is False  # quote alone fails
+    validated, flags = validate_evidence([_match("AWS", quote=quote)], RESUME)
+    assert validated[0].status == "found"               # keyword rescues it
+    assert flags == []
+
+
+def test_absent_skill_with_bad_quote_is_dropped():
+    # Neither the quote nor either keyword part is in the resume → demoted + flagged.
+    matches = [_match("Rust / Golang", quote="shipped Rust microservices at scale")]
+    validated, flags = validate_evidence(matches, RESUME)
+    assert validated[0].status == "not_found"
+    assert any("Rust" in f for f in flags)

@@ -116,3 +116,22 @@ def parse_document(path: str | Path) -> ParsedDocument:
         guessed_name=_guess_name(text, path),
         flags=flags,
     )
+
+
+def safe_parse_document(path: str | Path) -> ParsedDocument:
+    """Parse a file, never raising: a corrupt/unsupported file becomes a flagged
+    empty document so one bad resume can't abort an entire batch.
+
+    `parse_document` stays strict (raises) for callers that want hard failures —
+    this wrapper is for batch ingestion (the CLI and Streamlit resume uploads).
+    """
+    path = Path(path)
+    try:
+        return parse_document(path)
+    except Exception as e:  # noqa: BLE001 — any parse failure degrades to a flag
+        return ParsedDocument(
+            source_file=path.name,
+            text="",
+            guessed_name=path.stem.replace("_", " ").replace("-", " ").title(),
+            flags=[f"unparseable: {type(e).__name__}"],
+        )

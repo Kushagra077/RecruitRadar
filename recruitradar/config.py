@@ -48,6 +48,10 @@ INVITE_THRESHOLD = 70     # total_score >= this -> invite/shortlist, else reject
 EVIDENCE_FUZZ_THRESHOLD = 85  # rapidfuzz partial_ratio cutoff for the hallucination guard
 MAX_CONCURRENCY = 5       # bounded concurrency for per-resume scoring crews
 
+# --- Input limits (reject oversized/abusive batches before a run) ----------
+MAX_RESUME_FILES = 200    # most resumes accepted in a single screening batch
+MAX_FILE_MB = 20          # per-file size cap (resumes + JD upload)
+
 # --- Provider key helpers --------------------------------------------------
 GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")

@@ -12,7 +12,7 @@ import streamlit as st
 
 from recruitradar import config, pipeline
 from recruitradar.export import draft_markdown, results_table
-from recruitradar.parsing import parse_document
+from recruitradar.parsing import safe_parse_document
 from recruitradar.tracker.store import OutreachStatus, Stage, TrackerStore
 
 st.set_page_config(page_title="RecruitRadar", page_icon="📡", layout="wide")
@@ -28,8 +28,13 @@ def _parse_upload(uploaded) -> "pipeline.ParsedDocument":
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
         tmp.write(uploaded.getbuffer())
         tmp_path = tmp.name
-    doc = parse_document(tmp_path)
+    doc = safe_parse_document(tmp_path)  # never raises — corrupt files become flagged + empty
     return doc.model_copy(update={"source_file": uploaded.name})
+
+
+def _oversized(uploads) -> list[str]:
+    cap = config.MAX_FILE_MB * 1024 * 1024
+    return [u.name for u in uploads if getattr(u, "size", 0) > cap]
 
 
 # --- Sidebar ---------------------------------------------------------------
@@ -75,8 +80,13 @@ with screen_tab:
         jd_text = jd_text_input.strip()
         if jd_file is not None:
             jd_text = _parse_upload(jd_file).text
+        oversized = _oversized(resume_files or []) + _oversized([jd_file] if jd_file else [])
         if not jd_text or not resume_files:
             st.error("Provide a JD (upload or paste) and at least one resume.")
+        elif len(resume_files) > config.MAX_RESUME_FILES:
+            st.error(f"Too many resumes: {len(resume_files)} (limit is {config.MAX_RESUME_FILES}).")
+        elif oversized:
+            st.error(f"File(s) over {config.MAX_FILE_MB}MB: {', '.join(oversized)}.")
         else:
             resumes = [_parse_upload(f) for f in resume_files]
             bar = st.progress(0.0, text="Starting…")

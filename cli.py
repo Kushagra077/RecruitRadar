@@ -44,9 +44,26 @@ def main() -> int:
     if not resume_paths:
         print(f"ERROR: no resumes found at {args.resumes}", file=sys.stderr)
         return 1
+    if len(resume_paths) > config.MAX_RESUME_FILES:
+        print(
+            f"ERROR: {len(resume_paths)} resumes exceeds the limit of {config.MAX_RESUME_FILES}.",
+            file=sys.stderr,
+        )
+        return 1
+    max_bytes = config.MAX_FILE_MB * 1024 * 1024
+    oversized = [p.name for p in resume_paths if p.stat().st_size > max_bytes]
+    if oversized:
+        print(
+            f"ERROR: file(s) over {config.MAX_FILE_MB}MB: {', '.join(oversized)}",
+            file=sys.stderr,
+        )
+        return 1
 
     print(f"Parsing JD + {len(resume_paths)} resumes…")
     jd_text, resumes = pipeline.parse_inputs(args.jd, resume_paths)
+    if not jd_text.strip():
+        print(f"ERROR: the job description at {args.jd} is empty or unreadable.", file=sys.stderr)
+        return 1
 
     def progress(label: str, frac: float) -> None:
         print(f"  [{int(frac * 100):3d}%] {label}")

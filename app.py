@@ -114,7 +114,7 @@ with screen_tab:
         if result.screened_out:
             st.caption("Pre-filtered out (not deep-scored): " + ", ".join(result.screened_out))
 
-        st.dataframe(pd.DataFrame(results_table(result)), hide_index=True, use_container_width=True)
+        st.dataframe(pd.DataFrame(results_table(result)), hide_index=True, width="stretch")
 
         # downloads
         d1, d2, d3 = st.columns(3)
@@ -139,7 +139,7 @@ with screen_tab:
                     pd.DataFrame(
                         [{"criterion": c.name, "weight": c.weight, "raw": c.raw_score, "points": c.contribution, "reasoning": c.reasoning} for c in s.criteria]
                     ),
-                    hide_index=True, use_container_width=True,
+                    hide_index=True, width="stretch",
                 )
                 if s.flags:
                     st.warning("Flags: " + ", ".join(s.flags))

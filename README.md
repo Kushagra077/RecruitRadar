@@ -1,5 +1,7 @@
 # 📡 RecruitRadar
 
+[![CI](https://github.com/Kushagra077/RecruitRadar/actions/workflows/ci.yml/badge.svg)](https://github.com/Kushagra077/RecruitRadar/actions/workflows/ci.yml)
+
 **A CrewAI multi-agent recruiter that screens a folder of resumes against a job
 description, scores each candidate 0–100 with auditable reasoning, drafts
 role-specific interview questions, writes personalized outreach, and tracks every

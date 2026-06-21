@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from recruitradar.models import DraftCriterion, ResumeScoreDraft, SkillMatch
+from recruitradar.models import DraftCriterion, ResumeScoreDraft
 from recruitradar.scoring import aggregate
 
 WEIGHTS = {

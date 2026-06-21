@@ -24,6 +24,20 @@ def _quote_supported(quote: str, resume_text: str, threshold: float) -> bool:
     return fuzz.partial_ratio(quote.lower(), resume_text.lower()) >= threshold
 
 
+def _skill_in_resume(skill: str, resume_text: str, threshold: float) -> bool:
+    """Check if skill keyword — or any slash-separated part — appears in the resume.
+
+    Splits compound skills like 'LangChain / LlamaIndex' so each part is checked
+    independently, avoiding the slash dragging the fuzzy score below threshold.
+    """
+    parts = [p.strip() for p in skill.split("/")]
+    return any(
+        fuzz.partial_ratio(p.lower(), resume_text.lower()) >= threshold
+        for p in parts
+        if len(p) >= 2
+    )
+
+
 def validate_evidence(
     skill_matches: list[SkillMatch],
     resume_text: str,
@@ -35,7 +49,8 @@ def validate_evidence(
 
     for m in skill_matches:
         if m.status == "found":
-            if _quote_supported(m.evidence_quote or "", resume_text, threshold):
+            if _quote_supported(m.evidence_quote or "", resume_text, threshold) or \
+               _skill_in_resume(m.skill, resume_text, threshold):
                 validated.append(m)
             else:
                 flags.append(f"unverified-claim-dropped: {m.skill}")

@@ -9,8 +9,8 @@ Two deliberate design choices shape everything below:
 
 1. **Two-tier LLM routing** — Google **Gemini** handles reasoning (scoring,
    interview design); **Groq** handles the fast/cheap work (JD parsing, outreach,
-   tracker). Both are routed through **CrewAI → LiteLLM** so calls are traceable
-   in LangSmith.
+   tracker). Both are routed through **CrewAI → LiteLLM**, which also makes every
+   call traceable in LangSmith once tracing is enabled (optional, off by default).
 2. **Scores are a hybrid, not raw LLM output** — skill scores are recomputed
    deterministically from *evidence-validated* matches (a hallucination guard
    drops any skill whose quote isn't actually in the resume), and only

@@ -22,7 +22,7 @@ candidate through your hiring pipeline.**
 | **Structured outputs** | Every agent boundary is a Pydantic model (CrewAI `output_pydantic`), never parsed from free text. |
 | **Deterministic pipeline state** | Stage transitions (Screened → Shortlisted → Interviewing → …) are a rule-based state machine; the LLM only writes the human-readable "next action". |
 | **Scales** | An embedding pre-filter (cosine over Gemini embeddings) shortlists the top-M resumes so the expensive multi-agent crew runs only where it matters. |
-| **Observable** | LangSmith tracing via the LiteLLM callback — every LLM + embedding call is captured under a structured run tree. |
+| **Observable (optional)** | LangSmith-ready: routing all calls through the LiteLLM callback means every LLM + embedding call can be captured under a structured run tree once a `LANGSMITH_API_KEY` is set and `LANGSMITH_TRACING=true`. Off by default. |
 
 ## The agents
 
@@ -32,7 +32,7 @@ candidate through your hiring pipeline.**
 4. **Outreach Drafter** (Groq) — personalized interview invite or respectful rejection.
 5. **Tracker** (Groq) — recommends the next action and persists each candidate's journey.
 
-`Gemini for reasoning, Groq for speed.` All routed through LiteLLM so LangSmith sees everything.
+`Gemini for reasoning, Groq for speed.` All routed through LiteLLM so LangSmith can see everything once tracing is enabled.
 
 ## Setup
 

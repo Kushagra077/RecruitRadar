@@ -61,6 +61,7 @@ def candidate_id(role: str, name: str) -> str:
 
 class CandidateRecord(SQLModel, table=True):
     __tablename__ = "candidate_records"
+    __table_args__ = {"extend_existing": True}
 
     id: str = Field(primary_key=True)
     name: str

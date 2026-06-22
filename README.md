@@ -15,6 +15,31 @@ candidate through your hiring pipeline.**
 
 ---
 
+## 🎥 Demo
+
+[![Watch the RecruitRadar demo](https://img.youtube.com/vi/4_sv16UfuZM/maxresdefault.jpg)](https://youtu.be/4_sv16UfuZM)
+
+▶️ **[Watch the full walkthrough on YouTube](https://youtu.be/4_sv16UfuZM)** — JD + resumes in, ranked shortlist with auditable scores, interview kits, and outreach drafts out.
+
+### Screenshots
+
+| Configurable screening | Ranked shortlist |
+| :--: | :--: |
+| ![Screening input and config](demo/01-screening-input-config.png) | ![Ranked results](demo/02-ranked-results.png) |
+| Tune shortlist size, top-K, invite threshold, and per-criterion weights. | Each candidate scored **0–100** with must-have gaps and flags. |
+
+| Why this score — evidence-cited | Hallucination guard in action |
+| :--: | :--: |
+| ![Score breakdown with evidence](demo/03-score-breakdown-evidence.png) | ![Rejected candidate breakdown](demo/04-score-breakdown-rejected.png) |
+| Every claimed skill cites a **verbatim quote** from the resume. | Unverifiable / not-found claims are struck through and dropped. |
+
+| Interview kit + outreach | Pipeline kanban |
+| :--: | :--: |
+| ![Interview kit and outreach email](demo/05-interview-kit-outreach.png) | ![Pipeline kanban board](demo/06-pipeline-kanban.png) |
+| Role-specific questions + a ready-to-send, editable email draft. | Track every candidate by stage — persisted to SQLite. |
+
+---
+
 ## Why it's not just "an LLM wrapper"
 
 | Guarantee | How |

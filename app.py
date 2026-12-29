@@ -23,7 +23,7 @@ def get_store() -> TrackerStore:
     return TrackerStore(config.DB_PATH)
 
 
-def _parse_upload(uploaded) -> "pipeline.ParsedDocument":
+def _parse_upload(uploaded) -> pipeline.ParsedDocument:
     suffix = Path(uploaded.name).suffix
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
         tmp.write(uploaded.getbuffer())

@@ -7,8 +7,6 @@ typed Pydantic result plus a usage dict for the run manifest.
 
 from __future__ import annotations
 
-from typing import TypeVar
-
 from crewai import Agent, Crew, Process, Task
 from pydantic import BaseModel
 
@@ -36,8 +34,6 @@ from .tasks import (
     build_tracker_task,
 )
 
-T = TypeVar("T", bound=BaseModel)
-
 
 def _usage(crew: Crew) -> dict:
     m = getattr(crew, "usage_metrics", None)
@@ -47,11 +43,11 @@ def _usage(crew: Crew) -> dict:
         return m
     try:
         return m.model_dump()
-    except Exception:
+    except Exception:  # noqa: BLE001 — usage stats are optional, never fail a run for them
         return {}
 
 
-def _run(agent: Agent, task: Task, model: type[T]) -> tuple[T, dict]:
+def _run[T: BaseModel](agent: Agent, task: Task, model: type[T]) -> tuple[T, dict]:
     crew = Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
     out = crew.kickoff()
     result = out.pydantic

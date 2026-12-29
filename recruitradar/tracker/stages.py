@@ -13,6 +13,8 @@ Re-run policy:
 
 from __future__ import annotations
 
+from datetime import UTC
+
 from ..config import INVITE_THRESHOLD
 from ..models import ScreeningResult
 from .store import (
@@ -99,10 +101,10 @@ def apply_screening(
 
 
 def _transition(from_stage, to_stage, reason):
-    from datetime import datetime, timezone
+    from datetime import datetime
 
     from .store import StageTransition
 
     return StageTransition(
-        from_stage=from_stage, to_stage=to_stage, reason=reason, at=datetime.now(timezone.utc)
+        from_stage=from_stage, to_stage=to_stage, reason=reason, at=datetime.now(UTC)
     )

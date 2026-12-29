@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
-from recruitradar.embeddings import cosine, prefilter, rank_by_similarity
 import numpy as np
+
+from recruitradar.embeddings import cosine, prefilter, rank_by_similarity
 
 
 def test_rank_orders_by_similarity():

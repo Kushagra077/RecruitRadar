@@ -20,7 +20,6 @@ from rapidfuzz import fuzz
 from .config import EVIDENCE_FUZZ_THRESHOLD
 from .models import SkillMatch
 
-
 # Below this length a fuzzy substring score means little, so require exact words.
 SHORT_QUOTE_CHARS = 12
 

@@ -13,11 +13,11 @@ from __future__ import annotations
 
 import os
 
-from .config import LANGSMITH_API_KEY, LANGSMITH_PROJECT
-
 # `traceable` is always importable (langsmith is a dependency); it self-disables
 # when LANGSMITH_TRACING is not enabled, so decorating is always safe.
 from langsmith import traceable  # noqa: F401  (re-exported for the pipeline)
+
+from .config import LANGSMITH_API_KEY, LANGSMITH_PROJECT
 
 _initialized = False
 

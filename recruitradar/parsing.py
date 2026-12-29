@@ -40,14 +40,14 @@ def _guess_name(text: str, path: Path) -> str:
             continue
         words = line.split()
         # A name line: a few capitalized words, no digits, no '@'.
-        if 1 < len(words) <= 4 and "@" not in line and not any(c.isdigit() for c in line):
-            if all(w[:1].isupper() for w in words if w):
-                return line
+        if (1 < len(words) <= 4 and "@" not in line and not any(c.isdigit() for c in line)
+                and all(w[:1].isupper() for w in words if w)):
+            return line
         break
     return path.stem.replace("_", " ").replace("-", " ").title()
 
 
-def _ocr_pdf(doc: "fitz.Document") -> tuple[str, list[str]]:
+def _ocr_pdf(doc: fitz.Document) -> tuple[str, list[str]]:
     """Rasterize each page and OCR it. Returns (text, flags)."""
     flags = ["scanned-ocr"]
     try:

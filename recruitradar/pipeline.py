@@ -10,9 +10,9 @@ The score is assembled deterministically here:
 from __future__ import annotations
 
 import time
+from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from pathlib import Path
-from typing import Callable
 
 from pydantic import BaseModel
 
@@ -141,13 +141,11 @@ def _concurrent(fn, items: list, max_workers: int, progress: Progress | None, la
         return out
     with ThreadPoolExecutor(max_workers=max_workers) as ex:
         futs = {ex.submit(fn, item): i for i, item in enumerate(items)}
-        done = 0
-        for fut in as_completed(futs):
+        for done, fut in enumerate(as_completed(futs), 1):
             try:
                 out[futs[fut]] = fut.result()
             except Exception:  # noqa: BLE001 — last-resort net; workers handle their own errors
                 out[futs[fut]] = None  # one unexpected failure can't sink the whole batch
-            done += 1
             _emit(progress, label, done / len(items))
     return out
 

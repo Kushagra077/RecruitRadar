@@ -17,7 +17,6 @@ from .config import (
     SCORING_TEMPERATURE,
 )
 
-
 # is_litellm=True forces CrewAI to route through LiteLLM rather than its native
 # provider SDKs. This is deliberate: the LangSmith monitoring hooks into LiteLLM's
 # callback, so every Gemini/Groq call must flow through LiteLLM to be traced.

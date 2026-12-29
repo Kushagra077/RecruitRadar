@@ -24,8 +24,6 @@ class JobCriteria(BaseModel):
     nice_to_have_skills: list[str] = Field(default_factory=list)
     min_years_experience: int | None = None
     culture_signals: list[str] = Field(default_factory=list)
-    # criterion name -> weight; normalized to sum 1.0 before scoring.
-    weights: dict[str, float] = Field(default_factory=dict)
 
 
 # --- Resume scoring --------------------------------------------------------
@@ -81,6 +79,11 @@ class CandidateScore(BaseModel):
     summary: str
     flags: list[str] = Field(default_factory=list)
 
+    @property
+    def scoring_failed(self) -> bool:
+        """The 0 means "not scored", so it must not lead to a rejection."""
+        return any(f.startswith("scoring-failed:") for f in self.flags)
+
 
 # --- Interview kit ---------------------------------------------------------
 
@@ -100,7 +103,8 @@ class InterviewKit(BaseModel):
 
 
 class OutreachEmail(BaseModel):
-    decision: Literal["invite", "reject"]
+    # "review" is set in code when scoring failed; no email is drafted for it.
+    decision: Literal["invite", "reject", "review"]
     subject: str
     body: str
     personalization_notes: list[str] = Field(default_factory=list)

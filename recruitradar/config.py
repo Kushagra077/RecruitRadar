@@ -32,8 +32,13 @@ EMBEDDING_MODEL = os.getenv("RR_EMBEDDING_MODEL", "gemini/gemini-embedding-001")
 SCORING_TEMPERATURE = 0.0
 DRAFTING_TEMPERATURE = 0.3
 
+# A hung provider call must not hang the run (LiteLLM's own default is 6000 s).
+LLM_TIMEOUT_SECONDS = 90
+LLM_RETRIES = 2
+
 # --- Scoring ---------------------------------------------------------------
-# Default criterion weights (normalized to 1.0). A JobCriteria may override these.
+# Default criterion weights (normalized to 1.0). Only the UI or caller may override
+# these; the LLM never sets them.
 DEFAULT_WEIGHTS: dict[str, float] = {
     "must_have_skills": 0.50,
     "experience": 0.25,
@@ -57,6 +62,7 @@ GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
 GROQ_API_KEY = os.getenv("GROQ_API_KEY")
 LANGSMITH_API_KEY = os.getenv("LANGSMITH_API_KEY")
 LANGSMITH_PROJECT = os.getenv("LANGSMITH_PROJECT", "recruitradar")
+LANGSMITH_TRACING = os.getenv("LANGSMITH_TRACING", "false").strip().lower() == "true"
 
 
 def normalize_weights(weights: dict[str, float]) -> dict[str, float]:

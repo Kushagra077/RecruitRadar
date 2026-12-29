@@ -8,6 +8,7 @@ Re-run policy:
   * Manual stages {INTERVIEWING, OFFER, HIRED, ON_HOLD} are *sticky* — a re-screen
     never drags a candidate who is already in process back to shortlist/reject.
   * Auto stages {SCREENED, SHORTLISTED, REJECTED} reflect the latest score.
+  * A candidate whose scoring failed goes to NEEDS_REVIEW, never to REJECTED.
   * Outreach statuses that have progressed past drafting are preserved.
 """
 
@@ -35,11 +36,16 @@ PROGRESSED_OUTREACH = {
 
 
 def decide_stage(
-    score: int, existing: Stage | None, invite_threshold: int = INVITE_THRESHOLD
+    score: int,
+    existing: Stage | None,
+    invite_threshold: int = INVITE_THRESHOLD,
+    scoring_failed: bool = False,
 ) -> tuple[Stage, str]:
     """Return (stage, reason). Sticky manual stages are preserved."""
     if existing in MANUAL_STAGES:
         return existing, "manual stage preserved on re-run"
+    if scoring_failed:
+        return Stage.NEEDS_REVIEW, "scoring failed; not assessed"
     if score >= invite_threshold:
         return Stage.SHORTLISTED, f"score {score} >= {invite_threshold}"
     return Stage.REJECTED, f"score {score} < {invite_threshold}"
@@ -69,7 +75,10 @@ def apply_screening(
     rid = candidate_id(role, result.score.candidate_name)
     existing = store.get(rid)
 
-    new_stage, reason = decide_stage(score, existing.stage if existing else None, invite_threshold)
+    failed = result.score.scoring_failed
+    new_stage, reason = decide_stage(
+        score, existing.stage if existing else None, invite_threshold, failed
+    )
     new_outreach = decide_outreach(new_stage, existing.outreach_status if existing else None)
 
     if existing is None:
@@ -87,7 +96,8 @@ def apply_screening(
         rec.append_transition(_transition(None, new_stage, reason))
     else:
         rec = existing
-        rec.latest_score = score
+        if not failed:  # a failed run says nothing about the last real score
+            rec.latest_score = score
         rec.outreach_status = new_outreach
         if next_action:
             rec.next_action = next_action

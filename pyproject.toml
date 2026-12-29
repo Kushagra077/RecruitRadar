@@ -1,7 +1,7 @@
 [project]
 name = "recruitradar"
 version = "0.1.0"
-description = "Add your description here"
+description = "CrewAI agents that screen resumes against a job description, with evidence-checked, explainable scores."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [

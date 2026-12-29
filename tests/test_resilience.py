@@ -18,6 +18,7 @@ from recruitradar.models import (
     TrackerGuidance,
 )
 from recruitradar.parsing import ParsedDocument
+from recruitradar.tracker.store import Stage, TrackerStore
 
 CRITERIA = JobCriteria(
     title="Senior ML Engineer",
@@ -89,6 +90,61 @@ def test_one_failed_resume_does_not_sink_batch(monkeypatch, mock_crew_base):
     assert any(f.startswith("scoring-failed:") for f in bad.score.flags)
     assert good.score.total_score > 0  # the healthy resume scored normally
     assert result.manifest["counts"]["failed"] == 1
+    assert bad.outreach.decision == "review"  # not a rejection
+    assert bad.outreach.body == ""
+
+
+def test_failed_scoring_goes_to_review_and_keeps_the_last_score(monkeypatch, mock_crew_base, tmp_path):
+    store = TrackerStore(tmp_path / "t.db")
+    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: (_ok_draft(parsed.guessed_name), {}))
+    pipeline.run_screening("JD", [BAD], store=store)
+    first = store.list()[0]
+    assert first.latest_score > 0
+
+    def down(criteria, parsed):
+        raise TimeoutError
+
+    monkeypatch.setattr(crew, "score_resume", down)
+    pipeline.run_screening("JD", [BAD], store=store)
+
+    rec = store.list()[0]
+    assert rec.stage == Stage.NEEDS_REVIEW
+    assert rec.latest_score == first.latest_score
+    assert "by hand" in rec.next_action
+
+
+def test_unreadable_resume_is_not_sent_to_the_model(monkeypatch, mock_crew_base):
+    def score(criteria, parsed):
+        raise AssertionError("must not be called")
+
+    monkeypatch.setattr(crew, "score_resume", score)
+    blank = ParsedDocument(source_file="scan.pdf", guessed_name="Blank", text=" ")
+    result = pipeline.run_screening("JD", [blank])
+    assert result.results[0].outreach.decision == "review"
+    assert "scoring-failed: ValueError" in result.results[0].score.flags
+
+
+def test_tracker_note_failure_keeps_the_results(monkeypatch, mock_crew_base, tmp_path):
+    def down(s, stage):
+        raise ConnectionError
+
+    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: (_ok_draft(parsed.guessed_name), {}))
+    monkeypatch.setattr(crew, "tracker_guidance", down)
+    store = TrackerStore(tmp_path / "t.db")
+    result = pipeline.run_screening("JD", [GOOD], store=store)
+    assert len(result.results) == 1
+    assert len(store.list()) == 1
+    assert "tracker-guidance-failed: ConnectionError" in result.manifest["warnings"]
+
+
+def test_the_score_decides_even_if_the_email_model_disagrees(monkeypatch, mock_crew_base):
+    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: (_ok_draft(parsed.guessed_name), {}))
+    monkeypatch.setattr(
+        crew, "draft_outreach",
+        lambda criteria, s, decision: (OutreachEmail(decision="invite", subject="s", body="b"), {}),
+    )
+    result = pipeline.run_screening("JD", [GOOD], invite_threshold=100)
+    assert result.results[0].outreach.decision == "reject"
 
 
 def test_empty_resume_list_is_a_clean_noop(mock_crew_base):

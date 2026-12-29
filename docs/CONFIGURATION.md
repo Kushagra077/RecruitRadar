@@ -53,6 +53,7 @@ The **score cutoff** for invite vs reject.
 
 - Score **≥ 70** → invite email, candidate lands in the `Shortlisted` stage.
 - Score **< 70** → respectful rejection email, `Rejected` stage.
+- Scoring **failed** (model error or unreadable resume) → no email, `Needs review` stage.
 
 This is the single dial that decides who advances. Code knob: `INVITE_THRESHOLD`.
 
@@ -86,6 +87,6 @@ Not in the sidebar, but configurable in `recruitradar/config.py` or via environm
 | `MAX_CONCURRENCY` | `5` | How many resumes are scored in parallel. |
 | `MAX_RESUME_FILES` | `200` | Largest batch accepted in one run (rejected up front if exceeded). |
 | `MAX_FILE_MB` | `20` | Per-file size cap for resume / JD uploads. |
-| `RR_REASONING_MODEL` | `gemini/gemini-3.8-flash` | Reasoning model (scoring, interview design). Free-tier keys should use `gemini/gemini-3.1-flash-lite`. |
+| `RR_REASONING_MODEL` | `gemini/gemini-3.8-flash` | Reasoning model (scoring, interview design). Free-tier keys should use `gemini/gemini-3.5-flash-lite`. |
 | `RR_FAST_MODEL` | `groq/openai/gpt-oss-120b` | Fast model (JD analysis, outreach, tracker). |
 | `RR_EMBEDDING_MODEL` | `gemini/gemini-embedding-001` | Model used for the pre-filter embeddings. |

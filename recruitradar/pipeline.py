@@ -9,6 +9,7 @@ The score is assembled deterministically here:
 
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Callable
 from concurrent.futures import ThreadPoolExecutor, as_completed
@@ -60,16 +61,28 @@ def _emit(progress: Progress | None, label: str, frac: float) -> None:
 
 
 def _skill_fraction(job_skills: list[str], matches) -> float:
-    """Fraction of JD skills with *validated* evidence (case/substring tolerant)."""
+    """Fraction of JD skills with *validated* evidence.
+
+    A claim about exactly this skill decides it. Otherwise a found skill counts when
+    one name contains the other as whole words ("AWS" and "Cloud (AWS or GCP)"), so
+    "JavaScript" is never evidence of "Java".
+    """
     if not job_skills:
         return 0.0
-    found = [m.skill.lower() for m in matches if m.status == "found"]
-    hits = 0
-    for s in job_skills:
-        sl = s.lower()
-        if any(sl == f or sl in f or f in sl for f in found):
-            hits += 1
-    return hits / len(job_skills)
+    status = {m.skill.strip().lower(): m.status for m in matches}
+    found = [name for name, s in status.items() if s == "found"]
+
+    def evidenced(skill: str) -> bool:
+        skill = skill.strip().lower()
+        if skill in status:
+            return status[skill] == "found"
+        return any(_has_words(skill, f) or _has_words(f, skill) for f in found)
+
+    return sum(evidenced(s) for s in job_skills) / len(job_skills)
+
+
+def _has_words(text: str, phrase: str) -> bool:
+    return re.search(rf"(?<![\w+#]){re.escape(phrase)}(?![\w+#])", text) is not None
 
 
 def build_candidate_score(
@@ -183,7 +196,7 @@ def run_screening(
     criteria, u = crew.analyze_jd(jd_text)
     usages.append(u)
     role = role or criteria.title
-    weights = weights or criteria.weights or DEFAULT_WEIGHTS
+    weights = weights or DEFAULT_WEIGHTS
 
     # 2) Embedding pre-filter --------------------------------------------
     _emit(progress, "Pre-filtering resumes", 0.15)
@@ -202,6 +215,8 @@ def run_screening(
 
     def _score(parsed: ParsedDocument):
         try:
+            if not parsed.text.strip():
+                raise ValueError("no readable text in the resume")
             draft, u = crew.score_resume(criteria, parsed)
             return build_candidate_score(criteria, draft, parsed, weights), u
         except Exception as e:  # noqa: BLE001 — one bad resume must not sink the batch
@@ -219,9 +234,15 @@ def run_screening(
     top_k_files = {s.source_file for s in scores[:top_k]}
 
     def _generate(score: CandidateScore):
+        if score.scoring_failed:
+            # Nothing is known about this candidate, so draft nothing.
+            outreach = OutreachEmail(decision="review", subject="", body="")
+            return ScreeningResult(score=score, outreach=outreach), []
         decision = "invite" if score.total_score >= invite_threshold else "reject"
         try:
             outreach, u1 = crew.draft_outreach(criteria, score, decision)
+            # The score decides, even if the model wrote something else in this field.
+            outreach = outreach.model_copy(update={"decision": decision})
         except Exception as e:  # noqa: BLE001 — fall back to an empty draft, never crash
             outreach = OutreachEmail(
                 decision=decision, subject=f"Regarding the {role} role", body="",
@@ -243,16 +264,24 @@ def run_screening(
     _emit(progress, "Updating candidate tracker", 0.9)
     if store is not None:
         for res in results:
-            stage_guess = "shortlisted" if res.outreach.decision == "invite" else "rejected"
-            guidance, u = crew.tracker_guidance(res.score, stage_guess)
-            usages.append(u)
+            next_action, follow_up_note = "", ""
+            if res.score.scoring_failed:
+                next_action = "Scoring failed: review this resume by hand or run it again."
+            else:
+                stage_guess = "shortlisted" if res.outreach.decision == "invite" else "rejected"
+                try:
+                    guidance, u = crew.tracker_guidance(res.score, stage_guess)
+                    usages.append(u)
+                    next_action, follow_up_note = guidance.next_action, guidance.follow_up_note
+                except Exception as e:  # noqa: BLE001 — the note is optional; keep the results
+                    warnings.append(f"tracker-guidance-failed: {type(e).__name__}")
             apply_screening(
                 store, role, res, invite_threshold,
-                next_action=guidance.next_action, follow_up_note=guidance.follow_up_note,
+                next_action=next_action, follow_up_note=follow_up_note,
             )
 
     _emit(progress, "Done", 1.0)
-    failed = sum(1 for s in scores if any(f.startswith("scoring-failed:") for f in s.flags))
+    failed = sum(s.scoring_failed for s in scores)
     manifest = {
         "role": role,
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),

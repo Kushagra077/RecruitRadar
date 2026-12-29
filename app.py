@@ -28,7 +28,10 @@ def _parse_upload(uploaded) -> pipeline.ParsedDocument:
     with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as tmp:
         tmp.write(uploaded.getbuffer())
         tmp_path = tmp.name
-    doc = safe_parse_document(tmp_path)  # never raises — corrupt files become flagged + empty
+    try:
+        doc = safe_parse_document(tmp_path)  # never raises — corrupt files become flagged + empty
+    finally:
+        Path(tmp_path).unlink(missing_ok=True)  # resumes are personal data; don't leave copies
     return doc.model_copy(update={"source_file": uploaded.name})
 
 
@@ -153,6 +156,9 @@ with screen_tab:
                     st.markdown("**Interview kit**")
                     for q in res.interview_kit.technical_questions + res.interview_kit.behavioral_questions:
                         st.markdown(f"- {q.text}  \n  _look for: {q.rationale}_")
+                if s.scoring_failed:
+                    st.info("Scoring failed, so no email was drafted. Review this resume by hand.")
+                    continue
                 st.markdown(f"**Outreach — {res.outreach.subject}**")
                 st.text_area("Email draft (editable)", res.outreach.body, key=f"mail_{s.source_file}", height=160)
 

@@ -67,6 +67,10 @@ def draft_markdown(res: ScreeningResult) -> str:
         for q in res.interview_kit.behavioral_questions:
             lines += [f"- **{q.text}**", f"  - Look for: {q.rationale}", f"  - Probes: {q.tied_to}"]
 
+    if s.scoring_failed:
+        lines += ["", "No email was drafted: scoring failed, so a person needs to review this resume."]
+        return "\n".join(lines)
+
     lines += [
         "",
         f"## Outreach email ({res.outreach.decision})",

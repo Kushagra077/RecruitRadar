@@ -6,7 +6,8 @@ Two layers:
   * `@traceable` wrappers on pipeline stages give the trace tree an agent/task shape,
     with the LLM calls nested underneath.
 
-Both are no-ops when no LangSmith key is configured, so the app runs fine without it.
+Both are off unless ``LANGSMITH_TRACING=true`` and a key is set: traces contain resume
+text, so sending them is opt-in.
 """
 
 from __future__ import annotations
@@ -17,7 +18,7 @@ import os
 # when LANGSMITH_TRACING is not enabled, so decorating is always safe.
 from langsmith import traceable  # noqa: F401  (re-exported for the pipeline)
 
-from .config import LANGSMITH_API_KEY, LANGSMITH_PROJECT
+from .config import LANGSMITH_API_KEY, LANGSMITH_PROJECT, LANGSMITH_TRACING
 
 _initialized = False
 
@@ -27,12 +28,11 @@ def init_observability() -> bool:
     global _initialized
     if _initialized:
         return True
-    if not LANGSMITH_API_KEY:
+    if not (LANGSMITH_API_KEY and LANGSMITH_TRACING):
         return False
 
     import litellm
 
-    os.environ.setdefault("LANGSMITH_TRACING", "true")
     os.environ.setdefault("LANGSMITH_PROJECT", LANGSMITH_PROJECT)
 
     callbacks = list(litellm.callbacks or [])

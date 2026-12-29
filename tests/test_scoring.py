@@ -63,3 +63,24 @@ def test_perfect_and_zero_bounds():
     none = _draft({k: 0.0 for k in WEIGHTS})
     assert aggregate(WEIGHTS, full)[0] == 100
     assert aggregate(WEIGHTS, none)[0] == 0
+
+
+def _match(skill, status="found"):
+    from recruitradar.models import SkillMatch
+
+    return SkillMatch(skill=skill, status=status, evidence_quote="q", confidence=0.9)
+
+
+def test_similar_skill_names_do_not_count_as_evidence():
+    from recruitradar.pipeline import _skill_fraction
+
+    assert _skill_fraction(["Java"], [_match("Java", "not_found"), _match("JavaScript")]) == 0.0
+    assert _skill_fraction(["Java"], [_match("JavaScript")]) == 0.0
+    assert _skill_fraction(["C"], [_match("C++")]) == 0.0
+
+
+def test_reworded_skill_names_still_count():
+    from recruitradar.pipeline import _skill_fraction
+
+    assert _skill_fraction(["Cloud (AWS or GCP)"], [_match("AWS")]) == 1.0
+    assert _skill_fraction(["python"], [_match("Python programming")]) == 1.0

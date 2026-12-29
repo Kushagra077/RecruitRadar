@@ -7,8 +7,8 @@ description, scores each candidate 0–100 with auditable reasoning, drafts
 role-specific interview questions, writes personalized outreach, and tracks every
 candidate through your hiring pipeline.**
 
-> Replaces ~6 hours of manual recruiter work per role: drop in a JD + resumes,
-> get a ranked shortlist, interview kits, and ready-to-send email drafts in minutes.
+> Aimed at the manual screening for a role (about 6 hours by my estimate, not measured):
+> drop in a JD + resumes, get a ranked shortlist, interview kits, and ready-to-send email drafts in minutes.
 
 > 🗺️ **New here?** See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the process-flow
 > and system-architecture diagrams (rendered inline on GitHub).
@@ -48,6 +48,7 @@ candidate through your hiring pipeline.**
 | **Hallucination guard** | For every skill it claims a candidate has, the scorer must cite a **verbatim quote** from the resume. A fuzzy-substring check verifies the quote actually exists; unverifiable claims are dropped, flagged, **and the skill no longer counts toward the score**. The check proves the quote exists, not that it shows the skill, so a person should still review. |
 | **Structured outputs** | Every agent boundary is a Pydantic model (CrewAI `output_pydantic`), never parsed from free text. |
 | **Deterministic pipeline state** | Stage transitions (Screened → Shortlisted → Interviewing → …) are a rule-based state machine; the LLM only writes the human-readable "next action". |
+| **A failure is not a rejection** | If a resume can't be read or scored, the candidate goes to a `needs_review` stage and no email is drafted. |
 | **Scales** | An embedding pre-filter (cosine over Gemini embeddings) shortlists the top-M resumes so the expensive multi-agent crew runs only where it matters. |
 | **Observable (optional)** | LangSmith-ready: routing all calls through the LiteLLM callback means every LLM + embedding call can be captured under a structured run tree once a `LANGSMITH_API_KEY` is set and `LANGSMITH_TRACING=true`. Off by default. |
 

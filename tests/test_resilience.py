@@ -50,24 +50,21 @@ def _ok_draft(name):
 @pytest.fixture
 def mock_crew_base(monkeypatch):
     """Mock everything except score_resume so each test can control failures there."""
-    monkeypatch.setattr(crew, "analyze_jd", lambda jd: (CRITERIA, {"total_tokens": 1}))
+    monkeypatch.setattr(crew, "analyze_jd", lambda jd: CRITERIA)
     monkeypatch.setattr(
         crew, "draft_outreach",
-        lambda criteria, s, decision: (OutreachEmail(decision=decision, subject="s", body="b"), {}),
+        lambda criteria, s, decision: OutreachEmail(decision=decision, subject="s", body="b"),
     )
     monkeypatch.setattr(
         crew, "design_interview",
-        lambda criteria, s: (
-            InterviewKit(
+        lambda criteria, s: InterviewKit(
                 technical_questions=[Question(text="t", rationale="r", tied_to="x")] * 3,
                 behavioral_questions=[Question(text="b", rationale="r", tied_to="x")] * 2,
             ),
-            {},
-        ),
     )
     monkeypatch.setattr(
         crew, "tracker_guidance",
-        lambda s, stage: (TrackerGuidance(next_action="a", follow_up_note="f"), {}),
+        lambda s, stage: TrackerGuidance(next_action="a", follow_up_note="f"),
     )
 
 
@@ -75,7 +72,7 @@ def test_one_failed_resume_does_not_sink_batch(monkeypatch, mock_crew_base):
     def score(criteria, parsed):
         if parsed.source_file == "bad.pdf":
             raise RuntimeError("LLM exploded")
-        return _ok_draft(parsed.guessed_name), {"total_tokens": 10}
+        return _ok_draft(parsed.guessed_name)
 
     monkeypatch.setattr(crew, "score_resume", score)
 
@@ -96,7 +93,7 @@ def test_one_failed_resume_does_not_sink_batch(monkeypatch, mock_crew_base):
 
 def test_failed_scoring_goes_to_review_and_keeps_the_last_score(monkeypatch, mock_crew_base, tmp_path):
     store = TrackerStore(tmp_path / "t.db")
-    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: (_ok_draft(parsed.guessed_name), {}))
+    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: _ok_draft(parsed.guessed_name))
     pipeline.run_screening("JD", [BAD], store=store)
     first = store.list()[0]
     assert first.latest_score > 0
@@ -128,7 +125,7 @@ def test_tracker_note_failure_keeps_the_results(monkeypatch, mock_crew_base, tmp
     def down(s, stage):
         raise ConnectionError
 
-    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: (_ok_draft(parsed.guessed_name), {}))
+    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: _ok_draft(parsed.guessed_name))
     monkeypatch.setattr(crew, "tracker_guidance", down)
     store = TrackerStore(tmp_path / "t.db")
     result = pipeline.run_screening("JD", [GOOD], store=store)
@@ -138,10 +135,10 @@ def test_tracker_note_failure_keeps_the_results(monkeypatch, mock_crew_base, tmp
 
 
 def test_the_score_decides_even_if_the_email_model_disagrees(monkeypatch, mock_crew_base):
-    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: (_ok_draft(parsed.guessed_name), {}))
+    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: _ok_draft(parsed.guessed_name))
     monkeypatch.setattr(
         crew, "draft_outreach",
-        lambda criteria, s, decision: (OutreachEmail(decision="invite", subject="s", body="b"), {}),
+        lambda criteria, s, decision: OutreachEmail(decision="invite", subject="s", body="b"),
     )
     result = pipeline.run_screening("JD", [GOOD], invite_threshold=100)
     assert result.results[0].outreach.decision == "reject"
@@ -156,7 +153,7 @@ def test_empty_resume_list_is_a_clean_noop(mock_crew_base):
 
 
 def test_embedding_failure_degrades_gracefully(monkeypatch, mock_crew_base):
-    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: (_ok_draft(parsed.guessed_name), {}))
+    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: _ok_draft(parsed.guessed_name))
 
     def boom(texts, model=None):
         raise ConnectionError("embeddings down")
@@ -168,3 +165,73 @@ def test_embedding_failure_degrades_gracefully(monkeypatch, mock_crew_base):
 
     assert any(w.startswith("embedding-prefilter-failed") for w in result.manifest["warnings"])
     assert len(result.results) >= 1  # the run still completed and produced output
+
+
+def _wrapped(message):
+    """A provider error the way CrewAI and Instructor hand it over."""
+    import litellm
+
+    error = RuntimeError("InstructorRetryException")
+    error.__cause__ = litellm.RateLimitError(message, llm_provider="groq", model="m")
+    return error
+
+
+def test_rate_limited_call_waits_as_long_as_the_provider_says(monkeypatch):
+    waits, calls = [], []
+
+    class FlakyCrew:
+        def __init__(self, **kwargs):
+            pass
+
+        def kickoff(self):
+            calls.append(1)
+            if len(calls) < 3:
+                raise _wrapped("Limit 8000. Please try again in 3.75s. Need more tokens?")
+            return "done"
+
+    monkeypatch.setattr(crew, "Crew", FlakyCrew)
+    monkeypatch.setattr(crew.time, "sleep", waits.append)
+    assert crew._kickoff(None, None) == "done"
+    assert waits == [4.75, 4.75]
+
+
+def test_errors_that_waiting_cannot_fix_are_raised_at_once(monkeypatch):
+    class BrokenCrew:
+        def __init__(self, **kwargs):
+            pass
+
+        def kickoff(self):
+            raise ValueError("bad schema")
+
+    monkeypatch.setattr(crew, "Crew", BrokenCrew)
+    monkeypatch.setattr(crew.time, "sleep", lambda s: pytest.fail("must not wait"))
+    with pytest.raises(ValueError):
+        crew._kickoff(None, None)
+
+
+def test_retry_wait_is_capped():
+    assert crew._retry_wait(_wrapped("Please try again in 900.5s."), 1) == 30
+    assert crew._retry_wait(_wrapped("Please try again in 2m3.5s."), 1) == 30
+
+
+def test_malformed_model_output_is_tried_again():
+    error = RuntimeError('GroqException - {"error":{"code":"tool_use_failed"}}')
+    assert crew._retry_wait(error, 1) == 1.0
+
+
+def test_usage_counts_each_call_once():
+    from types import SimpleNamespace
+
+    import litellm
+
+    from recruitradar.usage import UsageCounter
+
+    reply = SimpleNamespace(usage=SimpleNamespace(prompt_tokens=10, completion_tokens=5))
+    with UsageCounter() as usage:
+        assert usage in litellm.success_callback
+        for call_id in ("a", "a", "b"):
+            usage.log_success_event({"litellm_call_id": call_id, "response_cost": 0.01}, reply, 0, 0)
+    assert usage not in litellm.success_callback
+    assert usage.summary() == {
+        "llm_calls": 2, "prompt_tokens": 20, "completion_tokens": 10, "cost_usd": 0.02,
+    }

@@ -80,6 +80,8 @@ def apply_screening(
         score, existing.stage if existing else None, invite_threshold, failed
     )
     new_outreach = decide_outreach(new_stage, existing.outreach_status if existing else None)
+    if new_outreach == OutreachStatus.INVITE_DRAFTED and not result.outreach.body:
+        new_outreach = OutreachStatus.NOT_CONTACTED  # writing the email failed
 
     if existing is None:
         rec = CandidateRecord(

@@ -34,7 +34,8 @@ DRAFTING_TEMPERATURE = 0.3
 
 # A hung provider call must not hang the run (LiteLLM's own default is 6000 s).
 LLM_TIMEOUT_SECONDS = 90
-LLM_RETRIES = 2
+LLM_ATTEMPTS = 5      # tries per agent call when the provider is busy or rate-limited
+MAX_RETRY_WAIT = 30   # seconds; the longest wait between two tries
 
 # --- Scoring ---------------------------------------------------------------
 # Default criterion weights (normalized to 1.0). Only the UI or caller may override

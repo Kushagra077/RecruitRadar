@@ -112,7 +112,8 @@ with screen_tab:
             f"Screened {result.manifest['counts']['total']} resumes for **{result.role}** "
             f"in {result.manifest['elapsed_seconds']}s "
             f"({result.manifest['counts']['shortlisted']} deep-scored, "
-            f"{result.manifest['usage'].get('llm_calls', 0)} LLM calls)."
+            f"{result.manifest['usage'].get('llm_calls', 0)} LLM calls, "
+            f"${result.manifest['usage'].get('cost_usd', 0):.4f} at paid prices)."
         )
         if result.screened_out:
             st.caption("Pre-filtered out (not deep-scored): " + ", ".join(result.screened_out))

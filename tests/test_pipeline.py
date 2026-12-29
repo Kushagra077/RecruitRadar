@@ -9,7 +9,7 @@ from __future__ import annotations
 import pytest
 
 from recruitradar import crew, pipeline
-from recruitradar.export import export_results
+from recruitradar.export import export_results, results_table
 from recruitradar.models import (
     DraftCriterion,
     InterviewKit,
@@ -58,7 +58,7 @@ def _draft(name, matches, exp=0.8, culture=0.8):
 
 @pytest.fixture(autouse=True)
 def mock_crew(monkeypatch):
-    monkeypatch.setattr(crew, "analyze_jd", lambda jd: (CRITERIA, {"total_tokens": 10}))
+    monkeypatch.setattr(crew, "analyze_jd", lambda jd: CRITERIA)
 
     def score(criteria, parsed):
         if parsed.source_file == "strong.pdf":
@@ -68,7 +68,7 @@ def mock_crew(monkeypatch):
                 SkillMatch(skill="AWS", status="found", evidence_quote="Deployed on AWS", confidence=0.9),
                 SkillMatch(skill="Docker", status="not_found", confidence=0.0),
             ]
-            return _draft("Strong Sam", matches), {"total_tokens": 100}
+            return _draft("Strong Sam", matches)
         # Fabricated PyTorch + AWS quotes that are NOT in the resume text.
         matches = [
             SkillMatch(skill="Python", status="found", evidence_quote="Strong Python engineering", confidence=0.9),
@@ -76,24 +76,21 @@ def mock_crew(monkeypatch):
             SkillMatch(skill="AWS", status="found", evidence_quote="architected a huge AWS platform", confidence=0.9),
             SkillMatch(skill="Docker", status="not_found", confidence=0.0),
         ]
-        return _draft("Fabricating Fran", matches, exp=0.7, culture=0.6), {"total_tokens": 100}
+        return _draft("Fabricating Fran", matches, exp=0.7, culture=0.6)
 
     monkeypatch.setattr(crew, "score_resume", score)
     monkeypatch.setattr(
         crew, "draft_outreach",
-        lambda criteria, s, decision: (OutreachEmail(decision=decision, subject="s", body="b"), {}),
+        lambda criteria, s, decision: OutreachEmail(decision=decision, subject="s", body="b"),
     )
     monkeypatch.setattr(
         crew, "design_interview",
-        lambda criteria, s: (
-            InterviewKit(
+        lambda criteria, s: InterviewKit(
                 technical_questions=[Question(text="t", rationale="r", tied_to="x")] * 3,
                 behavioral_questions=[Question(text="b", rationale="r", tied_to="x")] * 2,
             ),
-            {},
-        ),
     )
-    monkeypatch.setattr(crew, "tracker_guidance", lambda s, stage: (_guidance(), {}))
+    monkeypatch.setattr(crew, "tracker_guidance", lambda s, stage: _guidance())
 
 
 def _guidance():
@@ -140,5 +137,7 @@ def test_pipeline_end_to_end(tmp_path):
     assert result.manifest["counts"]["total"] == 2
     paths = export_results(result, tmp_path / "out")
     assert paths["csv"].exists()
+    fran_row = next(r for r in results_table(result) if r["candidate"] == "Fabricating Fran")
+    assert fran_row["missing_must_haves"] == "PyTorch; AWS"  # Docker is only nice to have
     assert (tmp_path / "out" / "drafts" / "strong_sam.md").exists()
     assert paths["manifest"].exists()

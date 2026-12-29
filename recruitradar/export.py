@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 
 from .models import ScreeningResult
-from .pipeline import PipelineResult
+from .pipeline import PipelineResult, missing_skills
 
 
 def results_table(result: PipelineResult) -> list[dict]:
@@ -15,7 +15,8 @@ def results_table(result: PipelineResult) -> list[dict]:
     rows = []
     for i, res in enumerate(result.results, 1):
         s = res.score
-        missing = [m.skill for m in s.skill_matches if m.status == "not_found"]
+        must_haves = result.criteria.must_have_skills
+        missing = [] if s.scoring_failed else missing_skills(must_haves, s.skill_matches)
         rows.append(
             {
                 "rank": i,

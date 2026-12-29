@@ -119,6 +119,24 @@ resume ─▶ Scorer ─▶ per-criterion 0-1 + skill claims w/ quotes
 Drop a fabricated "Kubernetes" claim and the candidate's must-have fraction falls — so the
 guard doesn't just annotate the score, it **changes** it.
 
+## What a real run looks like
+
+The sample JD and 7 synthetic resumes in `data/`, on 2026-12-29 with `gemini-3.5-flash-lite` for
+scoring and `gpt-oss-120b` on Groq for the rest, both on free tiers:
+
+| | |
+|---|---|
+| Resumes | 7 in, 5 scored after the embedding pre-filter |
+| Output | 5 scores, 5 interview kits, 5 emails, 5 tracker notes, no failures |
+| Time | 84 s, some of it spent waiting for Groq's 8,000 tokens-per-minute limit |
+| Model calls | 21 calls, about 35,000 tokens, $0.03 at paid prices |
+
+Three runs gave the same ranking and the same decisions, with each score within 2 points. The
+arithmetic is fixed, but the model's judgment of experience and culture moves a little.
+
+This shows that the pipeline works, not that the scores are right: nobody has compared them with
+a recruiter's.
+
 ## Testing
 
 ```bash

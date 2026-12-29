@@ -43,6 +43,7 @@ from .parsing import ParsedDocument, parse_document, safe_parse_document
 from .scoring import aggregate
 from .tracker.stages import apply_screening
 from .tracker.store import TrackerStore
+from .usage import UsageCounter
 
 Progress = Callable[[str, float], None]
 
@@ -60,15 +61,13 @@ def _emit(progress: Progress | None, label: str, frac: float) -> None:
         progress(label, frac)
 
 
-def _skill_fraction(job_skills: list[str], matches) -> float:
-    """Fraction of JD skills with *validated* evidence.
+def missing_skills(job_skills: list[str], matches) -> list[str]:
+    """The JD skills without *validated* evidence.
 
     A claim about exactly this skill decides it. Otherwise a found skill counts when
     one name contains the other as whole words ("AWS" and "Cloud (AWS or GCP)"), so
     "JavaScript" is never evidence of "Java".
     """
-    if not job_skills:
-        return 0.0
     status = {m.skill.strip().lower(): m.status for m in matches}
     found = [name for name, s in status.items() if s == "found"]
 
@@ -78,7 +77,13 @@ def _skill_fraction(job_skills: list[str], matches) -> float:
             return status[skill] == "found"
         return any(_has_words(skill, f) or _has_words(f, skill) for f in found)
 
-    return sum(evidenced(s) for s in job_skills) / len(job_skills)
+    return [s for s in job_skills if not evidenced(s)]
+
+
+def _skill_fraction(job_skills: list[str], matches) -> float:
+    if not job_skills:
+        return 0.0
+    return 1 - len(missing_skills(job_skills, matches)) / len(job_skills)
 
 
 def _has_words(text: str, phrase: str) -> bool:
@@ -163,18 +168,16 @@ def _concurrent(fn, items: list, max_workers: int, progress: Progress | None, la
     return out
 
 
-def _merge_usage(usages: list[dict]) -> dict:
-    merged: dict[str, float] = {}
-    for u in usages:
-        for k, v in (u or {}).items():
-            if isinstance(v, (int, float)):
-                merged[k] = merged.get(k, 0) + v
-    merged["llm_calls"] = len([u for u in usages if u])
-    return merged
-
-
 @traceable(name="recruitradar.screening", run_type="chain")
-def run_screening(
+def run_screening(jd_text: str, resumes: list[ParsedDocument], **options) -> PipelineResult:
+    """Screen the resumes. See ``_screen`` for the options."""
+    with UsageCounter() as usage:
+        result = _screen(jd_text, resumes, **options)
+    result.manifest["usage"] = usage.summary()
+    return result
+
+
+def _screen(
     jd_text: str,
     resumes: list[ParsedDocument],
     *,
@@ -188,13 +191,11 @@ def run_screening(
 ) -> PipelineResult:
     init_observability()
     started = time.time()
-    usages: list[dict] = []
     warnings: list[str] = []
 
     # 1) JD analysis ------------------------------------------------------
     _emit(progress, "Analyzing job description", 0.05)
-    criteria, u = crew.analyze_jd(jd_text)
-    usages.append(u)
+    criteria = crew.analyze_jd(jd_text)
     role = role or criteria.title
     weights = weights or DEFAULT_WEIGHTS
 
@@ -217,16 +218,13 @@ def run_screening(
         try:
             if not parsed.text.strip():
                 raise ValueError("no readable text in the resume")
-            draft, u = crew.score_resume(criteria, parsed)
-            return build_candidate_score(criteria, draft, parsed, weights), u
+            draft = crew.score_resume(criteria, parsed)
+            return build_candidate_score(criteria, draft, parsed, weights)
         except Exception as e:  # noqa: BLE001 — one bad resume must not sink the batch
             cs = build_candidate_score(criteria, _zero_draft(parsed.guessed_name), parsed, weights)
-            cs = cs.model_copy(update={"flags": sorted({*cs.flags, f"scoring-failed: {type(e).__name__}"})})
-            return cs, {}
+            return cs.model_copy(update={"flags": sorted({*cs.flags, f"scoring-failed: {type(e).__name__}"})})
 
-    scored = [x for x in _concurrent(_score, shortlist, MAX_CONCURRENCY, progress, "Scoring resumes") if x is not None]
-    scores = [s for s, _ in scored]
-    usages.extend(u for _, u in scored)
+    scores = [x for x in _concurrent(_score, shortlist, MAX_CONCURRENCY, progress, "Scoring resumes") if x is not None]
     scores.sort(key=lambda s: s.total_score, reverse=True)
 
     # 4) Generate interview kits (top-K) + outreach (all) ----------------
@@ -237,10 +235,10 @@ def run_screening(
         if score.scoring_failed:
             # Nothing is known about this candidate, so draft nothing.
             outreach = OutreachEmail(decision="review", subject="", body="")
-            return ScreeningResult(score=score, outreach=outreach), []
+            return ScreeningResult(score=score, outreach=outreach)
         decision = "invite" if score.total_score >= invite_threshold else "reject"
         try:
-            outreach, u1 = crew.draft_outreach(criteria, score, decision)
+            outreach = crew.draft_outreach(criteria, score, decision)
             # The score decides, even if the model wrote something else in this field.
             outreach = outreach.model_copy(update={"decision": decision})
         except Exception as e:  # noqa: BLE001 — fall back to an empty draft, never crash
@@ -248,17 +246,13 @@ def run_screening(
                 decision=decision, subject=f"Regarding the {role} role", body="",
                 personalization_notes=[f"outreach-failed: {type(e).__name__}"],
             )
-            u1 = {}
         try:
-            kit, u2 = (crew.design_interview(criteria, score) if score.source_file in top_k_files else (None, {}))
+            kit = crew.design_interview(criteria, score) if score.source_file in top_k_files else None
         except Exception:  # noqa: BLE001 — interview kit is optional; skip on failure
-            kit, u2 = None, {}
-        return ScreeningResult(score=score, interview_kit=kit, outreach=outreach), [u1, u2]
+            kit = None
+        return ScreeningResult(score=score, interview_kit=kit, outreach=outreach)
 
-    generated = [x for x in _concurrent(_generate, scores, MAX_CONCURRENCY, progress, "Generating") if x is not None]
-    results = [r for r, _ in generated]
-    for _, us in generated:
-        usages.extend(us)
+    results = [x for x in _concurrent(_generate, scores, MAX_CONCURRENCY, progress, "Generating") if x is not None]
 
     # 5) Tracker: guidance + persist (sequential; writes to SQLite) ------
     _emit(progress, "Updating candidate tracker", 0.9)
@@ -270,8 +264,7 @@ def run_screening(
             else:
                 stage_guess = "shortlisted" if res.outreach.decision == "invite" else "rejected"
                 try:
-                    guidance, u = crew.tracker_guidance(res.score, stage_guess)
-                    usages.append(u)
+                    guidance = crew.tracker_guidance(res.score, stage_guess)
                     next_action, follow_up_note = guidance.next_action, guidance.follow_up_note
                 except Exception as e:  # noqa: BLE001 — the note is optional; keep the results
                     warnings.append(f"tracker-guidance-failed: {type(e).__name__}")
@@ -293,7 +286,6 @@ def run_screening(
             "failed": failed,
         },
         "warnings": warnings,
-        "usage": _merge_usage(usages),
     }
     return PipelineResult(role=role, criteria=criteria, results=results, screened_out=screened_out, manifest=manifest)
 

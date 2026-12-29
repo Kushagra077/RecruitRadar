@@ -7,6 +7,10 @@ typed Pydantic result plus a usage dict for the run manifest.
 
 from __future__ import annotations
 
+import re
+import time
+
+import litellm
 from crewai import Agent, Crew, Process, Task
 from pydantic import BaseModel
 
@@ -17,6 +21,7 @@ from .agents import (
     build_resume_scorer,
     build_tracker,
 )
+from .config import LLM_ATTEMPTS, MAX_RETRY_WAIT
 from .models import (
     CandidateScore,
     InterviewKit,
@@ -34,52 +39,85 @@ from .tasks import (
     build_tracker_task,
 )
 
+_BUSY = (
+    litellm.RateLimitError,
+    litellm.ServiceUnavailableError,
+    litellm.InternalServerError,
+    litellm.Timeout,
+    litellm.APIConnectionError,
+)
 
-def _usage(crew: Crew) -> dict:
-    m = getattr(crew, "usage_metrics", None)
-    if m is None:
-        return {}
-    if isinstance(m, dict):
-        return m
-    try:
-        return m.model_dump()
-    except Exception:  # noqa: BLE001 — usage stats are optional, never fail a run for them
-        return {}
+# Groq's codes for a reply that broke the output format. It's random, so a new try helps.
+_MALFORMED = ("tool_use_failed", "output_parse_failed", "json_validate_failed")
 
 
-def _run[T: BaseModel](agent: Agent, task: Task, model: type[T]) -> tuple[T, dict]:
-    crew = Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
-    out = crew.kickoff()
+def _retry_wait(error: BaseException, attempt: int) -> float | None:
+    """Seconds to wait before trying again, or None if trying again can't help.
+
+    CrewAI and Instructor wrap the provider's error, so look through the whole chain.
+    """
+    chain: list[BaseException] = []
+    current: BaseException | None = error
+    while current is not None and current not in chain:
+        chain.append(current)
+        current = current.__cause__ or current.__context__
+    text = " ".join(str(e) for e in chain)
+    if any(code in text for code in _MALFORMED):
+        return 1.0
+    names = tuple(cls.__name__ for cls in _BUSY)
+    busy = any(isinstance(e, _BUSY) for e in chain) or any(n in text for n in names)
+    if not busy:
+        return None
+    # Groq says how long to wait. The extra second covers other calls in flight.
+    hint = re.search(r"try again in (?:(\d+)m)?([\d.]+)s", text)
+    wait = int(hint[1] or 0) * 60 + float(hint[2]) + 1 if hint else 2.0**attempt
+    return min(wait, MAX_RETRY_WAIT)
+
+
+def _kickoff(agent: Agent, task: Task):
+    for attempt in range(1, LLM_ATTEMPTS + 1):
+        try:
+            crew = Crew(agents=[agent], tasks=[task], process=Process.sequential, verbose=False)
+            return crew.kickoff()
+        except Exception as e:
+            wait = _retry_wait(e, attempt)
+            if wait is None or attempt == LLM_ATTEMPTS:
+                raise
+            time.sleep(wait)
+
+
+def _run[T: BaseModel](agent: Agent, task: Task, model: type[T]) -> T:
+    out = _kickoff(agent, task)
     result = out.pydantic
     if result is None and getattr(out, "json_dict", None):
         result = model.model_validate(out.json_dict)
     if result is None:
         raise RuntimeError(f"{model.__name__} structured output was empty; raw: {out.raw[:200]!r}")
-    return result, _usage(crew)
+    return result
 
 
-def analyze_jd(jd_text: str) -> tuple[JobCriteria, dict]:
+def analyze_jd(jd_text: str) -> JobCriteria:
     agent = build_jd_analyst()
     return _run(agent, build_jd_task(agent, jd_text), JobCriteria)
 
 
-def score_resume(criteria: JobCriteria, parsed: ParsedDocument) -> tuple[ResumeScoreDraft, dict]:
+def score_resume(criteria: JobCriteria, parsed: ParsedDocument) -> ResumeScoreDraft:
     agent = build_resume_scorer()
     return _run(agent, build_score_task(agent, criteria, parsed), ResumeScoreDraft)
 
 
-def design_interview(criteria: JobCriteria, score: CandidateScore) -> tuple[InterviewKit, dict]:
+def design_interview(criteria: JobCriteria, score: CandidateScore) -> InterviewKit:
     agent = build_interview_designer()
     return _run(agent, build_interview_task(agent, criteria, score), InterviewKit)
 
 
 def draft_outreach(
     criteria: JobCriteria, score: CandidateScore, decision: str
-) -> tuple[OutreachEmail, dict]:
+) -> OutreachEmail:
     agent = build_outreach_drafter()
     return _run(agent, build_outreach_task(agent, criteria, score, decision), OutreachEmail)
 
 
-def tracker_guidance(score: CandidateScore, stage: str) -> tuple[TrackerGuidance, dict]:
+def tracker_guidance(score: CandidateScore, stage: str) -> TrackerGuidance:
     agent = build_tracker()
     return _run(agent, build_tracker_task(agent, score, stage), TrackerGuidance)

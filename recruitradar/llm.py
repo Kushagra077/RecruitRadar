@@ -6,6 +6,7 @@ CrewAI routes through LiteLLM, so model strings carry the provider prefix
 
 from __future__ import annotations
 
+import litellm
 from crewai import LLM
 
 from .config import (
@@ -13,7 +14,6 @@ from .config import (
     FAST_MODEL,
     GEMINI_API_KEY,
     GROQ_API_KEY,
-    LLM_RETRIES,
     LLM_TIMEOUT_SECONDS,
     REASONING_MODEL,
     SCORING_TEMPERATURE,
@@ -23,6 +23,9 @@ from .config import (
 # provider SDKs. This is deliberate: the LangSmith monitoring hooks into LiteLLM's
 # callback, so every Gemini/Groq call must flow through LiteLLM to be traced.
 
+# CrewAI's structured-output calls ignore the LLM object's timeout, so set the default too.
+litellm.request_timeout = LLM_TIMEOUT_SECONDS
+
 
 def _llm(model: str, temperature: float, api_key: str | None) -> LLM:
     return LLM(
@@ -31,7 +34,6 @@ def _llm(model: str, temperature: float, api_key: str | None) -> LLM:
         api_key=api_key,
         is_litellm=True,
         timeout=LLM_TIMEOUT_SECONDS,
-        num_retries=LLM_RETRIES,
     )
 
 

@@ -24,8 +24,8 @@ DB_PATH = BASE_DIR / "recruitradar.db"
 # --- Models ----------------------------------------------------------------
 # LiteLLM model strings (CrewAI routes through LiteLLM).
 # Reasoning -> Gemini; speed/cheap -> Groq. Both env-overridable.
-REASONING_MODEL = os.getenv("RR_REASONING_MODEL", "gemini/gemini-2.5-pro")
-FAST_MODEL = os.getenv("RR_FAST_MODEL", "groq/llama-3.3-70b-versatile")
+REASONING_MODEL = os.getenv("RR_REASONING_MODEL", "gemini/gemini-3.8-flash")
+FAST_MODEL = os.getenv("RR_FAST_MODEL", "groq/openai/gpt-oss-120b")
 EMBEDDING_MODEL = os.getenv("RR_EMBEDDING_MODEL", "gemini/gemini-embedding-001")
 
 # Low temp on everything that must be reproducible; a touch of warmth for drafting.

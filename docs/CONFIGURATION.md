@@ -82,10 +82,10 @@ Not in the sidebar, but configurable in `recruitradar/config.py` or via environm
 
 | Knob | Default | Effect |
 |------|---------|--------|
-| `EVIDENCE_FUZZ_THRESHOLD` | `85` | How close a cited quote must match the resume for the hallucination guard to accept it (rapidfuzz score). |
+| `EVIDENCE_FUZZ_THRESHOLD` | `85` | How close a cited quote must match the resume for the hallucination guard to accept it (rapidfuzz score). Quotes under 12 characters must match as exact whole words. |
 | `MAX_CONCURRENCY` | `5` | How many resumes are scored in parallel. |
 | `MAX_RESUME_FILES` | `200` | Largest batch accepted in one run (rejected up front if exceeded). |
 | `MAX_FILE_MB` | `20` | Per-file size cap for resume / JD uploads. |
-| `RR_REASONING_MODEL` | `gemini/gemini-2.5-pro` | Reasoning model (scoring, interview design). Free-tier keys should use `gemini/gemini-3.1-flash-lite`. |
-| `RR_FAST_MODEL` | `groq/llama-3.3-70b-versatile` | Fast model (JD analysis, outreach, tracker). |
+| `RR_REASONING_MODEL` | `gemini/gemini-3.8-flash` | Reasoning model (scoring, interview design). Free-tier keys should use `gemini/gemini-3.1-flash-lite`. |
+| `RR_FAST_MODEL` | `groq/openai/gpt-oss-120b` | Fast model (JD analysis, outreach, tracker). |
 | `RR_EMBEDDING_MODEL` | `gemini/gemini-embedding-001` | Model used for the pre-filter embeddings. |

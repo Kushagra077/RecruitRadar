@@ -142,6 +142,6 @@ Defaults live in `recruitradar/config.py`, overridable via `.env` / the Streamli
 | `INVITE_THRESHOLD` | 70 | Score at/above which a candidate is invited vs rejected |
 | `EVIDENCE_FUZZ_THRESHOLD` | 85 | rapidfuzz cutoff for the hallucination guard |
 | `MAX_CONCURRENCY` | 5 | Resumes scored in parallel |
-| `RR_REASONING_MODEL` | `gemini/gemini-2.5-pro` | Reasoning model (scoring, interview design) |
-| `RR_FAST_MODEL` | `groq/llama-3.3-70b-versatile` | Fast model (JD, outreach, tracker) |
+| `RR_REASONING_MODEL` | `gemini/gemini-3.8-flash` | Reasoning model (scoring, interview design) |
+| `RR_FAST_MODEL` | `groq/openai/gpt-oss-120b` | Fast model (JD, outreach, tracker) |
 | `RR_EMBEDDING_MODEL` | `gemini/gemini-embedding-001` | Pre-filter embeddings |

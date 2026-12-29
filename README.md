@@ -45,7 +45,7 @@ candidate through your hiring pipeline.**
 | Guarantee | How |
 | --- | --- |
 | **Explainable scores** | The 0–100 is computed in Python as a weighted sum of per-criterion sub-scores — the LLM never emits the number. Every score comes with a breakdown table: *"must-haves 50, experience 22, nice-to-haves 0, culture 8 → 80."* |
-| **Hallucination guard** | For every skill it claims a candidate has, the scorer must cite a **verbatim quote** from the resume. A fuzzy-substring check verifies the quote actually exists; unverifiable claims are dropped, flagged, **and the skill no longer counts toward the score**. |
+| **Hallucination guard** | For every skill it claims a candidate has, the scorer must cite a **verbatim quote** from the resume. A fuzzy-substring check verifies the quote actually exists; unverifiable claims are dropped, flagged, **and the skill no longer counts toward the score**. The check proves the quote exists, not that it shows the skill, so a person should still review. |
 | **Structured outputs** | Every agent boundary is a Pydantic model (CrewAI `output_pydantic`), never parsed from free text. |
 | **Deterministic pipeline state** | Stage transitions (Screened → Shortlisted → Interviewing → …) are a rule-based state machine; the LLM only writes the human-readable "next action". |
 | **Scales** | An embedding pre-filter (cosine over Gemini embeddings) shortlists the top-M resumes so the expensive multi-agent crew runs only where it matters. |
@@ -89,8 +89,8 @@ uv run streamlit run app.py
 ```
 
 - **Screening tab** — upload a JD + resumes, watch progress, get a ranked table with a
-  per-candidate "why this score" breakdown, evidence quotes (fabricated ones shown struck
-  through), interview kits for the top-K, and editable email drafts. Download CSV / drafts.zip / manifest.json.
+  per-candidate "why this score" breakdown, evidence quotes (claims that fail the quote check are
+  struck through), interview kits for the top-K, and editable email drafts. Download CSV / drafts.zip / manifest.json.
 - **Pipeline tab** — a kanban board of every tracked candidate by stage; advance stages
   and update outreach status (persisted to SQLite, survives across runs).
 

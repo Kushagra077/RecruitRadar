@@ -1,6 +1,7 @@
 # 📡 RecruitRadar
 
 [![CI](https://github.com/Kushagra077/RecruitRadar/actions/workflows/ci.yml/badge.svg)](https://github.com/Kushagra077/RecruitRadar/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 
 **A CrewAI multi-agent recruiter that screens a folder of resumes against a job
 description, scores each candidate 0–100 with auditable reasoning, drafts
@@ -171,3 +172,7 @@ docs/ARCHITECTURE.md       process-flow + system-architecture diagrams
 
 CrewAI · Gemini & Groq (via LiteLLM) · Gemini embeddings · Pydantic · SQLModel/SQLite ·
 PyMuPDF + python-docx + Tesseract · rapidfuzz · LangSmith · Streamlit · uv.
+
+## License
+
+[MIT](LICENSE)

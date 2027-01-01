@@ -1,0 +1,23 @@
+Amara Okafor
+Backend Engineer | amara.okafor@example.com | Leeds, UK
+
+SUMMARY
+Backend engineer with 6 years building payment and billing services.
+
+EXPERIENCE
+Senior Backend Engineer, Tillwright (2021 - present)
+- Own the refunds service, written in Python and FastAPI, and share its on-call rota.
+- Designed the public REST API for partner refunds, including versioning and idempotency keys.
+- Moved ledger tables to partitioned PostgreSQL, cutting month-end report time from 40 to 6 minutes.
+- Package every service as a Docker image and deploy to Kubernetes with Helm.
+- Raised pytest coverage of the settlement code from 48% to 90%; added contract tests in CI.
+
+Backend Engineer, Parcelhive (2018 - 2021)
+- Built Python workers that consumed shipment events from Kafka.
+- Wrote the design documents the team still uses for its event formats.
+
+SKILLS
+Python, FastAPI, PostgreSQL, Docker, Kubernetes, Kafka, pytest
+
+EDUCATION
+BSc Computer Science, University of Leeds

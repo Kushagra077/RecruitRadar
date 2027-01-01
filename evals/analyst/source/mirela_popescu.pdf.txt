@@ -1,0 +1,22 @@
+Mirela Popescu
+Data Analyst | mirela.popescu@example.com | Bucharest, Romania
+
+SUMMARY
+Analyst with 5 years of experience in e-commerce and health clubs.
+
+EXPERIENCE
+Independent travel and parental leave (2023 - 2025)
+
+Data Analyst, FitCircle Clubs (2019 - 2023)
+- Wrote SQL to join membership, visits and billing data across 22 clubs.
+- Created Tableau dashboards for club managers and trained them to use the filters.
+- Tested whether a free first class raised sign-ups: set the sample size in advance, reported a
+  6% lift with its margin of error, and noted what the test could not show.
+- Spoke at regional manager meetings twice a quarter.
+- Used Excel daily for quick checks and budget questions.
+
+Marketing Assistant, Modavio (2018 - 2019)
+- Reported on email and shop performance.
+
+EDUCATION
+BSc Statistics, University of Bucharest

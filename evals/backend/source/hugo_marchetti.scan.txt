@@ -1,0 +1,19 @@
+Hugo Marchetti
+Junior Software Developer
+hugo.marchetti@example.com
+
+SUMMARY
+Developer with 2 years of experience in a small product team.
+
+EXPERIENCE
+Junior Developer, Orchardly (2023 to present)
+- Add features to a Flask application used by 200 fruit growers.
+- Built three REST endpoints for harvest records, with help from a senior developer.
+- Write unit tests for my own changes.
+- Use Docker Compose to run the app on my laptop.
+
+PROJECTS
+- Home energy monitor in Go, storing readings in PostgreSQL.
+
+EDUCATION
+BSc Computer Science, University of Bologna

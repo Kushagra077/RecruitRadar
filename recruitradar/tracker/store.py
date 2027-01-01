@@ -24,7 +24,7 @@ def _now() -> datetime:
 
 class Stage(str, Enum):
     SCREENED = "screened"
-    NEEDS_REVIEW = "needs_review"  # scoring failed; a person has to look
+    NEEDS_REVIEW = "needs_review"  # scoring failed or the score is near the cutoff; a person decides
     SHORTLISTED = "shortlisted"
     INTERVIEWING = "interviewing"
     OFFER = "offer"

@@ -1,6 +1,5 @@
 # macOS metadata
 .DS_Store
-**/.DS_Store
 
 # Python-generated files
 __pycache__/
@@ -9,6 +8,8 @@ build/
 dist/
 wheels/
 *.egg-info
+.pytest_cache/
+.ruff_cache/
 
 # Virtual environments
 .venv
@@ -17,11 +18,30 @@ wheels/
 
 # Secrets & local config
 .env
+.env.*
+!.env.example
+.streamlit/secrets.toml
 
 # Generated artifacts
 outputs/
 *.db
 *.sqlite3
+*.gguf
+
+# Eval runs stay local, except the replies that the README, docs and tests rely on
+evals/results/*
+!evals/results/skills.gemini-3.5-flash-lite.jsonl
+!evals/results/skills.gemini-3.5-flash-lite.v2.jsonl
+!evals/results/skills.qwen3.5-4b.v2.jsonl
+!evals/results/skills.qwen3.5-2b.jsonl
+!evals/results/names.gemini-3.5-flash-lite.v2.jsonl
+!evals/results/injection.gemini-3.5-flash-lite.v2.jsonl
+!evals/results/emails.gpt-oss-120b.dev.jsonl
+!evals/results/emails.gpt-oss-120b.test.jsonl
+!evals/results/emails.gpt-oss-120b.test.before.jsonl
 
 # User-provided real resumes/JDs (privacy)
 data/real/
+
+# Working notes
+EVAL_PLAN.md

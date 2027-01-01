@@ -105,6 +105,7 @@ def test_pipeline_end_to_end(tmp_path):
         "Senior ML Engineer JD text",
         [FAB, STRONG],
         top_k=1,
+        invite_threshold=70,  # Sam scores 78
         store=store,
     )
 

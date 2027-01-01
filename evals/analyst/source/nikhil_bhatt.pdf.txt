@@ -1,0 +1,5 @@
+Nikhil Bhatt
+nikhil.bhatt@example.com | Pune, India
+
+Data analyst at Zentara Telecom since 2022. Daily work is SQL on Snowflake and Power BI.
+Ran the pricing page experiments in 2024. Good with spreadsheets.

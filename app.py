@@ -49,13 +49,19 @@ st.sidebar.write(
     f"{'✅' if status['groq'] else '❌'} Groq  "
     f"{'✅' if status['langsmith'] else '🔕'} LangSmith"
 )
-if not (status["gemini"] and status["groq"]):
-    st.sidebar.warning("Set GEMINI_API_KEY and GROQ_API_KEY in .env to run screening.")
+missing_keys = config.missing_keys()
+if missing_keys:
+    st.sidebar.warning(f"Set {' and '.join(missing_keys)} in .env to run screening.")
+if config.OFFLINE:
+    st.sidebar.caption(f"Models run on this machine: {config.REASONING_MODEL}")
 
 st.sidebar.divider()
 shortlist_m = st.sidebar.number_input("Shortlist size (pre-filter)", 1, 200, config.SHORTLIST_M)
 top_k = st.sidebar.number_input("Interview kits (top-K)", 1, 50, config.TOP_K)
-invite_threshold = st.sidebar.slider("Invite threshold", 0, 100, config.INVITE_THRESHOLD)
+review_threshold, invite_threshold = st.sidebar.slider(
+    "Needs review between", 0, 100, (config.REVIEW_THRESHOLD, config.INVITE_THRESHOLD),
+    help="Below: rejected. At the top number or above: invited. In between: a person decides.",
+)
 
 st.sidebar.caption("Criterion weights")
 weights = {
@@ -77,7 +83,7 @@ with screen_tab:
             "Resumes", type=["pdf", "docx", "txt"], accept_multiple_files=True
         )
 
-    run = st.button("🚀 Screen candidates", type="primary", disabled=not (status["gemini"] and status["groq"]))
+    run = st.button("🚀 Screen candidates", type="primary", disabled=bool(missing_keys))
 
     if run:
         jd_text = jd_text_input.strip()
@@ -100,7 +106,7 @@ with screen_tab:
             result = pipeline.run_screening(
                 jd_text, resumes,
                 top_k=int(top_k), shortlist_m=int(shortlist_m),
-                invite_threshold=int(invite_threshold), weights=weights,
+                invite_threshold=int(invite_threshold), review_threshold=int(review_threshold), weights=weights,
                 store=get_store(), progress=progress,
             )
             bar.empty()
@@ -159,6 +165,13 @@ with screen_tab:
                         st.markdown(f"- {q.text}  \n  _look for: {q.rationale}_")
                 if s.scoring_failed:
                     st.info("Scoring failed, so no email was drafted. Review this resume by hand.")
+                    continue
+                if res.outreach.decision == "review":
+                    if s.suspicious:
+                        st.error("This resume has hidden text or text aimed at the reviewer (see Flags). "
+                                 "Don't rely on the score: read it and decide. No email was drafted.")
+                    else:
+                        st.info("The score is near the cutoff, so no email was drafted. Read this resume and decide.")
                     continue
                 st.markdown(f"**Outreach — {res.outreach.subject}**")
                 st.text_area("Email draft (editable)", res.outreach.body, key=f"mail_{s.source_file}", height=160)

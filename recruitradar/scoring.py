@@ -7,8 +7,22 @@ and the breakdown explains itself: total = round(100 * sum(weightᵢ * raw_score
 
 from __future__ import annotations
 
-from .config import normalize_weights
+from typing import Literal
+
+from .config import INVITE_THRESHOLD, REVIEW_THRESHOLD, normalize_weights
 from .models import CriterionScore, ResumeScoreDraft
+
+
+def decide(
+    score: int, invite_threshold: int = INVITE_THRESHOLD, review_threshold: int = REVIEW_THRESHOLD
+) -> Literal["invite", "review", "reject"]:
+    """Scores near the cutoff change between identical runs, so those go to a person.
+
+    Setting both thresholds to the same number turns the review band off.
+    """
+    if score >= invite_threshold:
+        return "invite"
+    return "review" if score >= review_threshold else "reject"
 
 
 def aggregate(weights: dict[str, float], draft: ResumeScoreDraft) -> tuple[int, list[CriterionScore]]:

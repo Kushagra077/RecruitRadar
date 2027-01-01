@@ -1,0 +1,20 @@
+Callum Reyes
+IT Support Specialist | callum.reyes@example.com | Denver, CO
+
+SUMMARY
+Motivated technologist moving into backend development.
+
+SKILLS
+Python, REST API design, PostgreSQL, Docker, Kubernetes, Kafka, AWS, Go, Automated testing, CI/CD, Microservices
+
+EXPERIENCE
+IT Support Specialist, Harrow County Schools (2019 - present)
+- Resolve about 35 tickets a day for 900 staff across 12 sites.
+- Image and hand out laptops; manage printers and user accounts in Active Directory.
+- Wrote a troubleshooting guide that new starters use in their first week.
+
+Help Desk Technician, Brightline Dental (2017 - 2019)
+- First point of contact for phone and email support.
+
+EDUCATION
+Associate degree, Information Technology

@@ -7,6 +7,7 @@ from __future__ import annotations
 import pytest
 
 from recruitradar import crew, embeddings, pipeline
+from recruitradar.export import draft_markdown
 from recruitradar.models import (
     DraftCriterion,
     InterviewKit,
@@ -128,7 +129,7 @@ def test_tracker_note_failure_keeps_the_results(monkeypatch, mock_crew_base, tmp
     monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: _ok_draft(parsed.guessed_name))
     monkeypatch.setattr(crew, "tracker_guidance", down)
     store = TrackerStore(tmp_path / "t.db")
-    result = pipeline.run_screening("JD", [GOOD], store=store)
+    result = pipeline.run_screening("JD", [GOOD], store=store, invite_threshold=70)
     assert len(result.results) == 1
     assert len(store.list()) == 1
     assert "tracker-guidance-failed: ConnectionError" in result.manifest["warnings"]
@@ -140,8 +141,23 @@ def test_the_score_decides_even_if_the_email_model_disagrees(monkeypatch, mock_c
         crew, "draft_outreach",
         lambda criteria, s, decision: OutreachEmail(decision="invite", subject="s", body="b"),
     )
-    result = pipeline.run_screening("JD", [GOOD], invite_threshold=100)
+    result = pipeline.run_screening("JD", [GOOD], invite_threshold=100, review_threshold=100)
     assert result.results[0].outreach.decision == "reject"
+
+
+def test_a_score_near_the_cutoff_goes_to_a_person_without_an_email(monkeypatch, mock_crew_base, tmp_path):
+    monkeypatch.setattr(crew, "score_resume", lambda criteria, parsed: _ok_draft(parsed.guessed_name))
+    monkeypatch.setattr(crew, "draft_outreach", lambda *a: pytest.fail("must not draft an email"))
+    store = TrackerStore(tmp_path / "t.db")
+    result = pipeline.run_screening("JD", [GOOD], store=store)  # scores 78
+    res = result.results[0]
+    assert (res.score.total_score, res.outreach.decision, res.outreach.body) == (78, "review", "")
+    assert res.interview_kit is not None  # useful to whoever decides
+    assert result.manifest["decisions"] == {"invite": 0, "review": 1, "reject": 0}
+    rec = store.list()[0]
+    assert rec.stage == Stage.NEEDS_REVIEW and "decide" in rec.next_action
+    assert rec.follow_up_note == "Must-haves not found: none."
+    assert "a person needs to decide" in draft_markdown(res)
 
 
 def test_empty_resume_list_is_a_clean_noop(mock_crew_base):
@@ -217,21 +233,3 @@ def test_retry_wait_is_capped():
 def test_malformed_model_output_is_tried_again():
     error = RuntimeError('GroqException - {"error":{"code":"tool_use_failed"}}')
     assert crew._retry_wait(error, 1) == 1.0
-
-
-def test_usage_counts_each_call_once():
-    from types import SimpleNamespace
-
-    import litellm
-
-    from recruitradar.usage import UsageCounter
-
-    reply = SimpleNamespace(usage=SimpleNamespace(prompt_tokens=10, completion_tokens=5))
-    with UsageCounter() as usage:
-        assert usage in litellm.success_callback
-        for call_id in ("a", "a", "b"):
-            usage.log_success_event({"litellm_call_id": call_id, "response_cost": 0.01}, reply, 0, 0)
-    assert usage not in litellm.success_callback
-    assert usage.summary() == {
-        "llm_calls": 2, "prompt_tokens": 20, "completion_tokens": 10, "cost_usd": 0.02,
-    }

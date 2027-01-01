@@ -33,11 +33,14 @@ def main() -> int:
     ap.add_argument("--shortlist-m", type=int, default=config.SHORTLIST_M)
     ap.add_argument("--top-k", type=int, default=config.TOP_K)
     ap.add_argument("--invite-threshold", type=int, default=config.INVITE_THRESHOLD)
+    ap.add_argument(
+        "--review-threshold", type=int, default=config.REVIEW_THRESHOLD,
+        help="from this score up to the invite threshold, a person decides",
+    )
     args = ap.parse_args()
 
-    status = config.provider_status()
-    if not (status["gemini"] and status["groq"]):
-        print("ERROR: set GEMINI_API_KEY and GROQ_API_KEY (see .env.example).", file=sys.stderr)
+    if missing := config.missing_keys():
+        print(f"ERROR: set {' and '.join(missing)} (see .env.example).", file=sys.stderr)
         return 1
 
     resume_paths = _collect_resumes(args.resumes)
@@ -71,7 +74,7 @@ def main() -> int:
     result = pipeline.run_screening(
         jd_text, resumes,
         top_k=args.top_k, shortlist_m=args.shortlist_m,
-        invite_threshold=args.invite_threshold,
+        invite_threshold=args.invite_threshold, review_threshold=args.review_threshold,
         store=TrackerStore(config.DB_PATH), progress=progress,
     )
 

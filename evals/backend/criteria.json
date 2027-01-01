@@ -1,0 +1,21 @@
+{
+  "title": "Backend Engineer, Payments",
+  "must_have_skills": [
+    "Python",
+    "REST API design",
+    "PostgreSQL",
+    "Docker",
+    "Automated testing"
+  ],
+  "nice_to_have_skills": [
+    "Kubernetes",
+    "Kafka or another message queue",
+    "AWS",
+    "Go"
+  ],
+  "min_years_experience": 3,
+  "culture_signals": [
+    "Ownership of services in production",
+    "Clear written communication"
+  ]
+}

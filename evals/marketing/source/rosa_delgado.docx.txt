@@ -1,0 +1,17 @@
+Rosa Delgado
+CRM Lead | rosa.delgado@example.com | Valencia, Spain
+
+SUMMARY
+Five years helping a language-learning app keep its learners.
+
+EXPERIENCE
+CRM Lead, Hablando (2019 - present)
+- Set up and run Customer.io journeys that reach 800,000 learners.
+- Group learners by recency, streak length and plan, and give each group its own message.
+- Run split tests on every new journey and keep a log of what did not work.
+- Draft all onboarding messages in Spanish and English.
+- Introduced push notifications with a limit of two a week.
+- Pull my own numbers from the product database with SQL and share a results page every Monday.
+
+EDUCATION
+BA Translation, University of Valencia

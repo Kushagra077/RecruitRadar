@@ -1,0 +1,21 @@
+Dagny Holm
+Senior Embedded Software Engineer | dagny.holm@example.com | Aarhus, Denmark
+
+SUMMARY
+Embedded engineer with 9 years of firmware for heating controllers and pumps.
+
+EXPERIENCE
+Senior Embedded Engineer, Varmeco (2018 - present)
+- Lead developer for C++ firmware running on 400,000 heating controllers.
+- Designed the hardware-in-the-loop test bench; 600 automated tests run on every commit.
+- Wrote Python scripts that parse serial logs and plot sensor drift.
+- On call for field failures during the winter season.
+
+Embedded Engineer, Pumpeværk (2015 - 2018)
+- C drivers for motor control and CAN bus communication.
+
+SKILLS
+C, C++, RTOS, CAN, Python scripting, oscilloscopes
+
+EDUCATION
+MSc Electrical Engineering, Aarhus University

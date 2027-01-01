@@ -13,13 +13,15 @@ from __future__ import annotations
 import numpy as np
 
 from .config import EMBEDDING_MODEL, SHORTLIST_M
+from .usage import calls_for
 
 
 def embed_texts(texts: list[str], model: str = EMBEDDING_MODEL) -> list[list[float]]:
     """Embed a batch of texts via LiteLLM (provider-agnostic). Network call."""
     import litellm
 
-    resp = litellm.embedding(model=model, input=texts)
+    with calls_for("embedding"):
+        resp = litellm.embedding(model=model, input=texts)
     # LiteLLM returns an object with `.data` (list of {"embedding": [...]}).
     return [row["embedding"] for row in resp["data"]]
 

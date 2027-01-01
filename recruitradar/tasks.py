@@ -36,13 +36,14 @@ def _criteria_brief(c: JobCriteria) -> str:
 
 
 def _score_brief(s: CandidateScore) -> str:
-    found = [m.skill for m in s.skill_matches if m.status == "found"]
+    # With the quote: a skill name from the JD can list products the candidate never used.
+    found = [f'{m.skill} (resume: "{m.evidence_quote}")' for m in s.skill_matches if m.status == "found"]
     missing = [m.skill for m in s.skill_matches if m.status == "not_found"]
     return (
         f"Candidate: {s.candidate_name}\n"
         f"Overall score: {s.total_score}/100\n"
         f"Summary: {s.summary}\n"
-        f"Skills present: {', '.join(found) or 'none'}\n"
+        f"Skills present: {'; '.join(found) or 'none'}\n"
         f"Skills missing: {', '.join(missing) or 'none'}"
     )
 
@@ -74,7 +75,8 @@ def build_score_task(agent: Agent, criteria: JobCriteria, parsed: ParsedDocument
             f"Score EXACTLY these four criteria, using these exact names: {names}.\n"
             "Give each a raw_score between 0 and 1 with one sentence of reasoning:\n"
             " - must_have_skills: fraction of must-have skills genuinely demonstrated\n"
-            " - experience: seniority/years vs the requirement\n"
+            " - experience: years of work in this kind of role vs the requirement. Years in a "
+            "different kind of work count as 0\n"
             " - nice_to_have_skills: fraction of nice-to-haves demonstrated\n"
             " - culture: fit with the stated culture signals\n\n"
             "For EVERY must-have and nice-to-have skill, output one skill_match. If the resume "
@@ -123,7 +125,10 @@ def build_outreach_task(
             f"Write {tone} for this candidate. Set decision to '{decision}'. The email must be "
             "personalized: reference real, specific details from the candidate's background and "
             "the role. Keep it concise and human. List the personalization points you used in "
-            "personalization_notes.\n\n"
+            "personalization_notes.\n"
+            "State only facts about the candidate that appear under CANDIDATE, and name only tools that "
+            "appear in the resume quotes. You do not know the company's or the sender's name: do not "
+            "invent them or leave blanks such as [Your Name]. Sign as 'The hiring team'.\n\n"
             "=== ROLE ===\n" + _criteria_brief(criteria) + "\n\n"
             "=== CANDIDATE ===\n" + _score_brief(score)
         ),

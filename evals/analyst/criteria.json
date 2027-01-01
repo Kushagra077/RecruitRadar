@@ -1,0 +1,21 @@
+{
+  "title": "Data Analyst",
+  "must_have_skills": [
+    "SQL",
+    "Excel or Google Sheets",
+    "Dashboards (Tableau, Power BI or Looker)",
+    "Statistics (A/B tests or hypothesis testing)",
+    "Presenting findings to non-technical colleagues"
+  ],
+  "nice_to_have_skills": [
+    "Python or R",
+    "dbt",
+    "Machine learning",
+    "Cloud data warehouse (BigQuery, Snowflake or Redshift)"
+  ],
+  "min_years_experience": 2,
+  "culture_signals": [
+    "Curiosity about the question behind a request",
+    "Works well across several teams"
+  ]
+}

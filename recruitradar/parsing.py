@@ -1,18 +1,23 @@
 """Resume parsing: PDF (text), DOCX, and scanned/image PDFs via OCR.
 
 A PDF with almost no extractable text is treated as scanned: each page is
-rasterized with PyMuPDF and run through Tesseract. If Tesseract is missing the
-document still parses (whatever text exists) but is flagged, so the pipeline
-degrades gracefully instead of crashing.
+rasterized with PyMuPDF and run through the OCR engine set in config: Tesseract, or
+PP-OCRv6 through RapidOCR. If the engine is missing the document still parses (whatever
+text exists) but is flagged, so the pipeline degrades gracefully instead of crashing.
 """
 
 from __future__ import annotations
 
 import re
+from collections.abc import Callable
+from functools import lru_cache
 from pathlib import Path
 
 import fitz  # PyMuPDF
+from PIL import Image
 from pydantic import BaseModel
+
+from .config import OCR_ENGINE, OCR_SIZE
 
 SCANNED_CHARS_PER_PAGE = 100  # below this avg -> assume the PDF is scanned/image-only
 OCR_DPI = 220
@@ -47,38 +52,90 @@ def _guess_name(text: str, path: Path) -> str:
     return path.stem.replace("_", " ").replace("-", " ").title()
 
 
+@lru_cache(maxsize=1)
+def _ocr_reader(engine: str, size: str) -> Callable[[Image.Image], str]:
+    """A function from page image to text. Raises ImportError if the engine isn't installed."""
+    if engine == "tesseract":
+        import pytesseract
+
+        return pytesseract.image_to_string
+
+    import importlib
+
+    import numpy as np
+    from rapidocr import EngineType, ModelType, OCRVersion, RapidOCR
+
+    importlib.import_module(engine)  # RapidOCR would only notice on the first page
+    params = {"Global.use_cls": False, "Global.log_level": "error"}
+    for part in ("Det", "Rec"):
+        params[f"{part}.engine_type"] = EngineType(engine)
+        params[f"{part}.model_type"] = ModelType(size)
+        params[f"{part}.ocr_version"] = OCRVersion.PPOCRV6
+    ocr = RapidOCR(params=params)
+
+    def read(image: Image.Image) -> str:
+        bgr = np.asarray(image)[:, :, ::-1]
+        return "\n".join(ocr(bgr).txts or ())
+
+    return read
+
+
 def _ocr_pdf(doc: fitz.Document) -> tuple[str, list[str]]:
     """Rasterize each page and OCR it. Returns (text, flags)."""
-    flags = ["scanned-ocr"]
-    try:
-        import pytesseract
-        from PIL import Image
-    except ImportError:
-        return "", ["ocr-unavailable"]
+    from pytesseract import TesseractNotFoundError
 
     chunks: list[str] = []
-    for page in doc:
-        pix = page.get_pixmap(dpi=OCR_DPI)
-        img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-        try:
-            chunks.append(pytesseract.image_to_string(img))
-        except pytesseract.TesseractNotFoundError:
-            return "", ["ocr-unavailable"]
-    return "\n".join(chunks), flags
+    try:
+        read = _ocr_reader(OCR_ENGINE, OCR_SIZE)
+        for page in doc:
+            pix = page.get_pixmap(dpi=OCR_DPI)
+            chunks.append(read(Image.frombytes("RGB", (pix.width, pix.height), pix.samples)))
+    except (ImportError, TesseractNotFoundError):
+        return "", ["ocr-unavailable"]
+    return "\n".join(chunks), ["scanned-ocr"]
+
+
+def _hidden_text(page: fitz.Page) -> str:
+    """Text in the file that a person looking at the page can't see: tiny, or the same color
+    as what is behind it. Compares the rendered pixels, so white text on a dark bar is fine."""
+    spans = [
+        s for block in page.get_text("dict")["blocks"] for line in block.get("lines", []) for s in line["spans"]
+        if len(s["text"].strip()) > 2
+    ]
+    if not spans:
+        return ""
+    pix = page.get_pixmap(dpi=100, colorspace=fitz.csGRAY)
+    image = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+    zoom, hidden = 100 / 72, []
+    for span in spans:
+        # Rotating a page moves the picture but not the text positions.
+        x0, y0, x1, y1 = (fitz.Rect(span["bbox"]) * page.rotation_matrix).normalize()
+        box = (int(x0 * zoom), int(y0 * zoom), int(x1 * zoom) + 1, int(y1 * zoom) + 1)
+        box = (max(0, box[0]), max(0, box[1]), min(pix.width, box[2]), min(pix.height, box[3]))
+        if box[0] >= box[2] or box[1] >= box[3]:
+            hidden.append(span["text"])  # outside the page
+            continue
+        darkest, lightest = image.crop(box).getextrema()
+        if span["size"] < 3 or lightest - darkest < 12:
+            hidden.append(span["text"])
+    return " ".join(" ".join(hidden).split())
 
 
 def parse_pdf(path: Path) -> tuple[str, list[str]]:
     flags: list[str] = []
     with fitz.open(path) as doc:
         pages = [page.get_text() for page in doc]
+        hidden = " ".join(filter(None, map(_hidden_text, doc)))
+        if len(hidden) >= 15:
+            flags.append(f'hidden-text: "{hidden[:90]}"')
         text = "\n".join(pages)
         page_count = max(len(doc), 1)
         if len(text.strip()) / page_count < SCANNED_CHARS_PER_PAGE:
             with fitz.open(path) as doc2:  # reopen: iterator was consumed
                 ocr_text, ocr_flags = _ocr_pdf(doc2)
             if ocr_text.strip():
-                return ocr_text, ocr_flags
-            flags = ocr_flags or ["empty-pdf"]
+                return ocr_text, [*ocr_flags, *flags]
+            flags += ocr_flags or ["empty-pdf"]
     return text, flags
 
 

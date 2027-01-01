@@ -1,0 +1,20 @@
+Quinn Abernathy
+Lifecycle Marketing Manager | quinn.abernathy@example.com | Bristol, UK
+
+SUMMARY
+Lifecycle marketer with 7 years in subscription food and pet care.
+
+EXPERIENCE
+Lifecycle Marketing Manager, Pawpantry (2020 - present)
+- Own all Klaviyo flows and campaigns: welcome, replenishment, win-back.
+- Built segments from order history and product type; stopped mailing people who never open.
+- Test subject lines, timing and offers every week with a holdout group.
+- Write the emails myself, along with SMS reminders for deliveries.
+- Report revenue per recipient and unsubscribe rate to the leadership team each month.
+- Manage two marketing executives.
+
+Email Executive, Grainbox (2017 - 2020)
+- Coded responsive email templates in HTML and CSS.
+
+EDUCATION
+BA English, University of Bristol

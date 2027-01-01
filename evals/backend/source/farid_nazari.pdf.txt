@@ -1,0 +1,6 @@
+Farid Nazari
+farid.nazari@example.com
+
+Python developer, 4 years. Payments APIs at Coinwell (Flask, Postgres, Docker).
+Before that, QA at the same company: wrote the API test suite.
+References on request.

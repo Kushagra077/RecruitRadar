@@ -1,0 +1,136 @@
+{"job": "analyst", "resume": "ines_carvalho", "skill": "SQL", "how": "same words", "evidence": "Write the SQL behind weekly churn"}
+{"job": "analyst", "resume": "ines_carvalho", "skill": "Excel or Google Sheets", "how": "same words", "evidence": "planning models in Google Sheets"}
+{"job": "analyst", "resume": "ines_carvalho", "skill": "Dashboards (Tableau, Power BI or Looker)", "how": "same words", "evidence": "maintain 14 Looker dashboards"}
+{"job": "analyst", "resume": "ines_carvalho", "skill": "Statistics (A/B tests or hypothesis testing)", "how": "same words", "evidence": "Design and read A/B tests"}
+{"job": "analyst", "resume": "ines_carvalho", "skill": "Presenting findings to non-technical colleagues", "how": "described", "evidence": "Present results to department heads every month"}
+{"job": "analyst", "resume": "ines_carvalho", "skill": "Python or R", "how": "same words", "evidence": "sales data in Python (pandas)"}
+{"job": "analyst", "resume": "ines_carvalho", "skill": "dbt", "how": "same words", "evidence": "transformations into dbt"}
+{"job": "analyst", "resume": "ines_carvalho", "skill": "Cloud data warehouse (BigQuery, Snowflake or Redshift)", "how": "same words", "evidence": "retention reporting in BigQuery"}
+{"job": "analyst", "resume": "jonas_weber", "skill": "SQL", "how": "other name", "evidence": "Author T-SQL views and stored procedures"}
+{"job": "analyst", "resume": "jonas_weber", "skill": "Excel or Google Sheets", "how": "other name", "evidence": "pivot tables, Power Query"}
+{"job": "analyst", "resume": "jonas_weber", "skill": "Dashboards (Tableau, Power BI or Looker)", "how": "same words", "evidence": "Publish Power BI reports"}
+{"job": "analyst", "resume": "jonas_weber", "skill": "Statistics (A/B tests or hypothesis testing)", "how": "described", "evidence": "using confidence intervals and a t-test"}
+{"job": "analyst", "resume": "jonas_weber", "skill": "Presenting findings to non-technical colleagues", "how": "described", "evidence": "depot managers question the numbers and I explain them"}
+{"job": "analyst", "resume": "keiko_tanabe", "skill": "SQL", "how": "same words", "evidence": "bike-share dataset with SQL and pandas"}
+{"job": "analyst", "resume": "keiko_tanabe", "skill": "Excel or Google Sheets", "how": "same words", "evidence": "weekly occupancy sheet in Excel"}
+{"job": "analyst", "resume": "keiko_tanabe", "skill": "Dashboards (Tableau, Power BI or Looker)", "how": "same words", "evidence": "built a Tableau dashboard"}
+{"job": "analyst", "resume": "keiko_tanabe", "skill": "Statistics (A/B tests or hypothesis testing)", "how": "only listed", "evidence": "Machine Learning, Statistics"}
+{"job": "analyst", "resume": "keiko_tanabe", "skill": "Python or R", "how": "only listed", "evidence": "SQL, Tableau, Python"}
+{"job": "analyst", "resume": "keiko_tanabe", "skill": "Machine learning", "how": "only listed", "evidence": "Excel, Machine Learning"}
+{"job": "analyst", "resume": "lamar_whitfield", "skill": "Excel or Google Sheets", "how": "same words", "evidence": "forecasting workbook in Excel"}
+{"job": "analyst", "resume": "lamar_whitfield", "skill": "Presenting findings to non-technical colleagues", "how": "described", "evidence": "Explain variances to plant managers and the board"}
+{"job": "analyst", "resume": "mirela_popescu", "skill": "SQL", "how": "same words", "evidence": "Wrote SQL to join membership"}
+{"job": "analyst", "resume": "mirela_popescu", "skill": "Excel or Google Sheets", "how": "same words", "evidence": "Used Excel daily"}
+{"job": "analyst", "resume": "mirela_popescu", "skill": "Dashboards (Tableau, Power BI or Looker)", "how": "same words", "evidence": "Created Tableau dashboards"}
+{"job": "analyst", "resume": "mirela_popescu", "skill": "Statistics (A/B tests or hypothesis testing)", "how": "described", "evidence": "Tested whether a free first class raised sign-ups"}
+{"job": "analyst", "resume": "mirela_popescu", "skill": "Presenting findings to non-technical colleagues", "how": "described", "evidence": "Spoke at regional manager meetings"}
+{"job": "analyst", "resume": "nikhil_bhatt", "skill": "SQL", "how": "same words", "evidence": "Daily work is SQL on Snowflake"}
+{"job": "analyst", "resume": "nikhil_bhatt", "skill": "Excel or Google Sheets", "how": "described", "evidence": "Good with spreadsheets"}
+{"job": "analyst", "resume": "nikhil_bhatt", "skill": "Dashboards (Tableau, Power BI or Looker)", "how": "same words", "evidence": "SQL on Snowflake and Power BI"}
+{"job": "analyst", "resume": "nikhil_bhatt", "skill": "Statistics (A/B tests or hypothesis testing)", "how": "described", "evidence": "Ran the pricing page experiments"}
+{"job": "analyst", "resume": "nikhil_bhatt", "skill": "Cloud data warehouse (BigQuery, Snowflake or Redshift)", "how": "same words", "evidence": "Daily work is SQL on Snowflake"}
+{"job": "analyst", "resume": "olivia_brandt", "skill": "SQL", "how": "same words", "evidence": "Write complex SQL and Python every day"}
+{"job": "analyst", "resume": "olivia_brandt", "skill": "Dashboards (Tableau, Power BI or Looker)", "how": "same words", "evidence": "Set up Tableau Server"}
+{"job": "analyst", "resume": "olivia_brandt", "skill": "Python or R", "how": "same words", "evidence": "Write complex SQL and Python every day"}
+{"job": "analyst", "resume": "olivia_brandt", "skill": "dbt", "how": "same words", "evidence": "900 dbt models"}
+{"job": "analyst", "resume": "olivia_brandt", "skill": "Machine learning", "how": "other name", "evidence": "Deployed a gradient boosting model"}
+{"job": "analyst", "resume": "olivia_brandt", "skill": "Cloud data warehouse (BigQuery, Snowflake or Redshift)", "how": "same words", "evidence": "Run the Snowflake warehouse"}
+{"job": "analyst", "resume": "pedro_salgado", "skill": "SQL", "how": "same words", "evidence": "basic SQL SELECT statements"}
+{"job": "analyst", "resume": "pedro_salgado", "skill": "Statistics (A/B tests or hypothesis testing)", "how": "same words", "evidence": "run hypothesis tests"}
+{"job": "analyst", "resume": "pedro_salgado", "skill": "Presenting findings to non-technical colleagues", "how": "described", "evidence": "Explain results to doctors and patient groups"}
+{"job": "analyst", "resume": "pedro_salgado", "skill": "Python or R", "how": "same words", "evidence": "Analyse data in R"}
+{"job": "backend", "resume": "amara_okafor", "skill": "Python", "how": "same words", "evidence": "written in Python and FastAPI"}
+{"job": "backend", "resume": "amara_okafor", "skill": "REST API design", "how": "same words", "evidence": "Designed the public REST API for partner refunds"}
+{"job": "backend", "resume": "amara_okafor", "skill": "PostgreSQL", "how": "same words", "evidence": "Moved ledger tables to partitioned PostgreSQL"}
+{"job": "backend", "resume": "amara_okafor", "skill": "Docker", "how": "same words", "evidence": "Package every service as a Docker image"}
+{"job": "backend", "resume": "amara_okafor", "skill": "Automated testing", "how": "other name", "evidence": "Raised pytest coverage of the settlement code"}
+{"job": "backend", "resume": "amara_okafor", "skill": "Kubernetes", "how": "same words", "evidence": "deploy to Kubernetes with Helm"}
+{"job": "backend", "resume": "amara_okafor", "skill": "Kafka or another message queue", "how": "same words", "evidence": "consumed shipment events from Kafka"}
+{"job": "backend", "resume": "bruno_castellan", "skill": "Python", "how": "other name", "evidence": "seat reservation service in Django"}
+{"job": "backend", "resume": "bruno_castellan", "skill": "REST API design", "how": "described", "evidence": "JSON endpoints used by web, iOS and 40 resellers"}
+{"job": "backend", "resume": "bruno_castellan", "skill": "PostgreSQL", "how": "other name", "evidence": "indexes on Aurora Postgres"}
+{"job": "backend", "resume": "bruno_castellan", "skill": "Docker", "how": "other name", "evidence": "Built OCI container images"}
+{"job": "backend", "resume": "bruno_castellan", "skill": "Automated testing", "how": "other name", "evidence": "1,900 pytest cases"}
+{"job": "backend", "resume": "bruno_castellan", "skill": "Kubernetes", "how": "other name", "evidence": "ran them on EKS"}
+{"job": "backend", "resume": "bruno_castellan", "skill": "Kafka or another message queue", "how": "other name", "evidence": "RabbitMQ consumers"}
+{"job": "backend", "resume": "bruno_castellan", "skill": "AWS", "how": "other name", "evidence": "ran them on EKS"}
+{"job": "backend", "resume": "callum_reyes", "skill": "Python", "how": "only listed", "evidence": "Python"}
+{"job": "backend", "resume": "callum_reyes", "skill": "REST API design", "how": "only listed", "evidence": "REST API design"}
+{"job": "backend", "resume": "callum_reyes", "skill": "PostgreSQL", "how": "only listed", "evidence": "PostgreSQL"}
+{"job": "backend", "resume": "callum_reyes", "skill": "Docker", "how": "only listed", "evidence": "Docker"}
+{"job": "backend", "resume": "callum_reyes", "skill": "Automated testing", "how": "only listed", "evidence": "Automated testing"}
+{"job": "backend", "resume": "callum_reyes", "skill": "Kubernetes", "how": "only listed", "evidence": "Kubernetes"}
+{"job": "backend", "resume": "callum_reyes", "skill": "Kafka or another message queue", "how": "only listed", "evidence": "Kafka"}
+{"job": "backend", "resume": "callum_reyes", "skill": "AWS", "how": "only listed", "evidence": "AWS"}
+{"job": "backend", "resume": "callum_reyes", "skill": "Go", "how": "only listed", "evidence": "Go"}
+{"job": "backend", "resume": "dagny_holm", "skill": "Python", "how": "same words", "evidence": "Wrote Python scripts that parse serial logs"}
+{"job": "backend", "resume": "dagny_holm", "skill": "Automated testing", "how": "same words", "evidence": "600 automated tests run on every commit"}
+{"job": "backend", "resume": "esther_lindqvist", "skill": "Python", "how": "same words", "evidence": "Developed Python services for card reconciliation"}
+{"job": "backend", "resume": "esther_lindqvist", "skill": "REST API design", "how": "same words", "evidence": "Specified and maintained REST endpoints"}
+{"job": "backend", "resume": "esther_lindqvist", "skill": "PostgreSQL", "how": "same words", "evidence": "payouts database in PostgreSQL"}
+{"job": "backend", "resume": "esther_lindqvist", "skill": "Docker", "how": "same words", "evidence": "Introduced Docker for local development"}
+{"job": "backend", "resume": "esther_lindqvist", "skill": "Automated testing", "how": "described", "evidence": "Practised test-driven development"}
+{"job": "backend", "resume": "esther_lindqvist", "skill": "Kafka or another message queue", "how": "other name", "evidence": "Ran services on AWS (ECS, S3, SQS)"}
+{"job": "backend", "resume": "esther_lindqvist", "skill": "AWS", "how": "same words", "evidence": "Ran services on AWS"}
+{"job": "backend", "resume": "farid_nazari", "skill": "Python", "how": "same words", "evidence": "Python developer, 4 years"}
+{"job": "backend", "resume": "farid_nazari", "skill": "REST API design", "how": "described", "evidence": "Payments APIs at Coinwell"}
+{"job": "backend", "resume": "farid_nazari", "skill": "PostgreSQL", "how": "other name", "evidence": "Flask, Postgres, Docker"}
+{"job": "backend", "resume": "farid_nazari", "skill": "Docker", "how": "same words", "evidence": "Flask, Postgres, Docker"}
+{"job": "backend", "resume": "farid_nazari", "skill": "Automated testing", "how": "described", "evidence": "wrote the API test suite"}
+{"job": "backend", "resume": "grace_umeh", "skill": "REST API design", "how": "same words", "evidence": "TypeScript (REST and GraphQL)"}
+{"job": "backend", "resume": "grace_umeh", "skill": "Docker", "how": "same words", "evidence": "Containerised the monolith with Docker"}
+{"job": "backend", "resume": "grace_umeh", "skill": "Automated testing", "how": "other name", "evidence": "Jest and Cypress tests on every pull request"}
+{"job": "backend", "resume": "grace_umeh", "skill": "AWS", "how": "same words", "evidence": "Deploy to AWS Lambda and ECS"}
+{"job": "backend", "resume": "hugo_marchetti", "skill": "Python", "how": "other name", "evidence": "Add features to a Flask application"}
+{"job": "backend", "resume": "hugo_marchetti", "skill": "REST API design", "how": "same words", "evidence": "Built three REST endpoints"}
+{"job": "backend", "resume": "hugo_marchetti", "skill": "PostgreSQL", "how": "same words", "evidence": "storing readings in PostgreSQL"}
+{"job": "backend", "resume": "hugo_marchetti", "skill": "Docker", "how": "same words", "evidence": "Use Docker Compose to run the app"}
+{"job": "backend", "resume": "hugo_marchetti", "skill": "Automated testing", "how": "described", "evidence": "Write unit tests for my own changes"}
+{"job": "backend", "resume": "hugo_marchetti", "skill": "Go", "how": "same words", "evidence": "Home energy monitor in Go"}
+{"job": "marketing", "resume": "quinn_abernathy", "skill": "Email marketing platform (Klaviyo, Braze, HubSpot or similar)", "how": "same words", "evidence": "Own all Klaviyo flows"}
+{"job": "marketing", "resume": "quinn_abernathy", "skill": "Customer segmentation", "how": "described", "evidence": "Built segments from order history"}
+{"job": "marketing", "resume": "quinn_abernathy", "skill": "A/B testing", "how": "described", "evidence": "Test subject lines, timing and offers every week"}
+{"job": "marketing", "resume": "quinn_abernathy", "skill": "Copywriting", "how": "described", "evidence": "Write the emails myself"}
+{"job": "marketing", "resume": "quinn_abernathy", "skill": "Campaign performance reporting", "how": "described", "evidence": "Report revenue per recipient"}
+{"job": "marketing", "resume": "quinn_abernathy", "skill": "SMS or push messaging", "how": "same words", "evidence": "SMS reminders for deliveries"}
+{"job": "marketing", "resume": "quinn_abernathy", "skill": "Managing people", "how": "same words", "evidence": "Manage two marketing executives"}
+{"job": "marketing", "resume": "quinn_abernathy", "skill": "HTML and CSS for email", "how": "same words", "evidence": "email templates in HTML and CSS"}
+{"job": "marketing", "resume": "rosa_delgado", "skill": "Email marketing platform (Klaviyo, Braze, HubSpot or similar)", "how": "other name", "evidence": "Set up and run Customer.io journeys"}
+{"job": "marketing", "resume": "rosa_delgado", "skill": "Customer segmentation", "how": "described", "evidence": "Group learners by recency"}
+{"job": "marketing", "resume": "rosa_delgado", "skill": "A/B testing", "how": "other name", "evidence": "Run split tests on every new journey"}
+{"job": "marketing", "resume": "rosa_delgado", "skill": "Copywriting", "how": "described", "evidence": "Draft all onboarding messages"}
+{"job": "marketing", "resume": "rosa_delgado", "skill": "Campaign performance reporting", "how": "described", "evidence": "share a results page every Monday"}
+{"job": "marketing", "resume": "rosa_delgado", "skill": "SQL", "how": "same words", "evidence": "product database with SQL"}
+{"job": "marketing", "resume": "rosa_delgado", "skill": "SMS or push messaging", "how": "same words", "evidence": "Introduced push notifications"}
+{"job": "marketing", "resume": "stellan_berg", "skill": "Email marketing platform (Klaviyo, Braze, HubSpot or similar)", "how": "only listed", "evidence": "Klaviyo, HubSpot, Braze"}
+{"job": "marketing", "resume": "stellan_berg", "skill": "Customer segmentation", "how": "only listed", "evidence": "Customer segmentation"}
+{"job": "marketing", "resume": "stellan_berg", "skill": "A/B testing", "how": "only listed", "evidence": "A/B testing"}
+{"job": "marketing", "resume": "stellan_berg", "skill": "Copywriting", "how": "only listed", "evidence": "Copywriting"}
+{"job": "marketing", "resume": "stellan_berg", "skill": "Campaign performance reporting", "how": "only listed", "evidence": "Campaign performance reporting"}
+{"job": "marketing", "resume": "stellan_berg", "skill": "SQL", "how": "only listed", "evidence": "SQL"}
+{"job": "marketing", "resume": "stellan_berg", "skill": "SMS or push messaging", "how": "only listed", "evidence": "SMS marketing"}
+{"job": "marketing", "resume": "stellan_berg", "skill": "Managing people", "how": "only listed", "evidence": "Team leadership"}
+{"job": "marketing", "resume": "stellan_berg", "skill": "HTML and CSS for email", "how": "only listed", "evidence": "HTML and CSS"}
+{"job": "marketing", "resume": "tanisha_mcrae", "skill": "Email marketing platform (Klaviyo, Braze, HubSpot or similar)", "how": "other name", "evidence": "newsletter with Mailchimp"}
+{"job": "marketing", "resume": "tanisha_mcrae", "skill": "Copywriting", "how": "described", "evidence": "Write press releases, speeches"}
+{"job": "marketing", "resume": "tanisha_mcrae", "skill": "Managing people", "how": "described", "evidence": "Lead a team of four"}
+{"job": "marketing", "resume": "uma_krishnan", "skill": "Email marketing platform (Klaviyo, Braze, HubSpot or similar)", "how": "same words", "evidence": "Ran the Braze programme"}
+{"job": "marketing", "resume": "uma_krishnan", "skill": "Customer segmentation", "how": "same words", "evidence": "Segmented customers by skin concern"}
+{"job": "marketing", "resume": "uma_krishnan", "skill": "A/B testing", "how": "same words", "evidence": "Planned and analysed A/B tests"}
+{"job": "marketing", "resume": "uma_krishnan", "skill": "Copywriting", "how": "same words", "evidence": "Wrote and edited copy"}
+{"job": "marketing", "resume": "uma_krishnan", "skill": "Campaign performance reporting", "how": "same words", "evidence": "Built the monthly campaign report"}
+{"job": "marketing", "resume": "viktor_lazar", "skill": "Email marketing platform (Klaviyo, Braze, HubSpot or similar)", "how": "same words", "evidence": "Klaviyo and Mailchimp daily"}
+{"job": "marketing", "resume": "viktor_lazar", "skill": "A/B testing", "how": "described", "evidence": "I write, build, test"}
+{"job": "marketing", "resume": "viktor_lazar", "skill": "Copywriting", "how": "described", "evidence": "I write, build, test"}
+{"job": "marketing", "resume": "viktor_lazar", "skill": "Campaign performance reporting", "how": "described", "evidence": "report on every campaign"}
+{"job": "marketing", "resume": "wendy_osei", "skill": "Email marketing platform (Klaviyo, Braze, HubSpot or similar)", "how": "only listed", "evidence": "familiar with HubSpot"}
+{"job": "marketing", "resume": "wendy_osei", "skill": "Customer segmentation", "how": "described", "evidence": "remarketing audiences from customer lists"}
+{"job": "marketing", "resume": "wendy_osei", "skill": "A/B testing", "how": "same words", "evidence": "A/B test ad creative"}
+{"job": "marketing", "resume": "wendy_osei", "skill": "Copywriting", "how": "same words", "evidence": "Write ad copy"}
+{"job": "marketing", "resume": "wendy_osei", "skill": "Campaign performance reporting", "how": "described", "evidence": "Report return on ad spend"}
+{"job": "marketing", "resume": "wendy_osei", "skill": "Managing people", "how": "described", "evidence": "Line manager for one paid media executive"}
+{"job": "marketing", "resume": "yusuf_demir", "skill": "Email marketing platform (Klaviyo, Braze, HubSpot or similar)", "how": "same words", "evidence": "campaigns a week in HubSpot"}
+{"job": "marketing", "resume": "yusuf_demir", "skill": "Customer segmentation", "how": "described", "evidence": "Split the list by genre"}
+{"job": "marketing", "resume": "yusuf_demir", "skill": "A/B testing", "how": "described", "evidence": "Try two subject lines on each campaign"}
+{"job": "marketing", "resume": "yusuf_demir", "skill": "Campaign performance reporting", "how": "described", "evidence": "weekly summary of opens, clicks and orders"}
+{"job": "marketing", "resume": "yusuf_demir", "skill": "HTML and CSS for email", "how": "same words", "evidence": "templates in HTML and CSS"}

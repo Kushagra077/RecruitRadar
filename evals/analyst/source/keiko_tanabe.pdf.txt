@@ -1,0 +1,21 @@
+Keiko Tanabe
+Aspiring Data Analyst | keiko.tanabe@example.com | Vancouver, Canada
+
+SUMMARY
+Recent bootcamp graduate with a background in hotel reception.
+
+EDUCATION
+Data Analytics Bootcamp, 12 weeks (2025)
+- Modules: SQL, Tableau, Python, Statistics, Introduction to Machine Learning
+
+PROJECTS
+- Capstone: explored a public bike-share dataset with SQL and pandas and built a Tableau dashboard
+  of trips by neighbourhood. Presented it to the class.
+
+EXPERIENCE
+Front Desk Lead, Harbour View Hotel (2020 - 2025)
+- Trained six receptionists and handled guest complaints.
+- Kept the weekly occupancy sheet in Excel.
+
+SKILLS
+SQL, Tableau, Python, Excel, Machine Learning, Statistics

@@ -284,7 +284,7 @@ def text_to_scanned_pdf(path: Path, text: str, fontsize: int = 26) -> None:
         img.save(buf, format="PNG")
         page = doc.new_page(width=W, height=H)
         page.insert_image(fitz.Rect(0, 0, W, H), stream=buf.getvalue())
-    doc.save(path)
+    doc.save(path, deflate=True)  # without it, a page takes 6 MB
     doc.close()
 
 

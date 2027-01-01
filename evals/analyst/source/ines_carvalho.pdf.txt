@@ -1,0 +1,20 @@
+Ines Carvalho
+Data Analyst | ines.carvalho@example.com | Porto, Portugal
+
+SUMMARY
+Analyst with 4 years in subscription businesses.
+
+EXPERIENCE
+Data Analyst, Streambox (2021 - present)
+- Write the SQL behind weekly churn and retention reporting in BigQuery.
+- Built and maintain 14 Looker dashboards used by the support and content teams.
+- Design and read A/B tests on the cancellation page; stopped two tests that were too small to trust.
+- Present results to department heads every month, in plain language.
+- Build one-off planning models in Google Sheets for the finance lead.
+- Moved the team's transformations into dbt with tests on key tables.
+
+Junior Analyst, Retalho (2020 - 2021)
+- Cleaned sales data in Python (pandas) and Excel.
+
+EDUCATION
+BSc Economics, University of Porto

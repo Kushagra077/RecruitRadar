@@ -1,0 +1,23 @@
+Esther Lindqvist
+Backend Developer | esther.lindqvist@example.com | Gothenburg, Sweden
+
+SUMMARY
+Backend developer with 7 years of experience, returning to work after a planned break.
+
+EXPERIENCE
+Career break (2022 - 2025)
+- Full-time carer for a family member.
+
+Backend Developer, Kassaflow (2017 - 2022)
+- Developed Python services for card reconciliation, used by 3,000 shops.
+- Specified and maintained REST endpoints for the merchant portal, documented with OpenAPI.
+- Modelled the payouts database in PostgreSQL and ran its migrations.
+- Introduced Docker for local development and production releases.
+- Practised test-driven development; mentored two colleagues in writing useful tests.
+- Ran services on AWS (ECS, S3, SQS) and answered pages for them.
+
+Junior Developer, Nordbyte (2015 - 2017)
+- Maintained Python batch jobs for invoicing.
+
+EDUCATION
+BSc Software Engineering, Chalmers

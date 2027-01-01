@@ -71,6 +71,10 @@ def draft_markdown(res: ScreeningResult) -> str:
     if s.scoring_failed:
         lines += ["", "No email was drafted: scoring failed, so a person needs to review this resume."]
         return "\n".join(lines)
+    if res.outreach.decision == "review":
+        why = "the resume has suspicious text (see Flags)" if s.suspicious else "the score is near the cutoff"
+        lines += ["", f"No email was drafted: {why}, so a person needs to decide."]
+        return "\n".join(lines)
 
     lines += [
         "",

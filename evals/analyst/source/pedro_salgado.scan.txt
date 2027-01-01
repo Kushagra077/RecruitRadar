@@ -1,0 +1,17 @@
+Pedro Salgado
+Research Statistician
+pedro.salgado@example.com
+
+SUMMARY
+Statistician with 5 years in clinical research.
+
+EXPERIENCE
+Statistician, Instituto Clinico Norte (2020 to present)
+- Plan sample sizes and run hypothesis tests for trials with up to 1,200 patients.
+- Analyse data in R; write the methods section of each report.
+- Explain results to doctors and patient groups who have no statistics training.
+- Query the trial database with basic SQL SELECT statements.
+- Make charts in R for each paper.
+
+EDUCATION
+MSc Biostatistics, University of Seville

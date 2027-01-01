@@ -2,7 +2,7 @@
 
 Each agent runs as its own one-task crew so the unit of work is small and easy to
 parallelize (the pipeline fans these out across resumes). Every call returns the
-typed Pydantic result plus a usage dict for the run manifest.
+typed Pydantic result; usage.py records what it cost, by agent and resume.
 """
 
 from __future__ import annotations
@@ -38,6 +38,7 @@ from .tasks import (
     build_score_task,
     build_tracker_task,
 )
+from .usage import calls_for
 
 _BUSY = (
     litellm.RateLimitError,
@@ -98,26 +99,31 @@ def _run[T: BaseModel](agent: Agent, task: Task, model: type[T]) -> T:
 
 def analyze_jd(jd_text: str) -> JobCriteria:
     agent = build_jd_analyst()
-    return _run(agent, build_jd_task(agent, jd_text), JobCriteria)
+    with calls_for("jd_analyst"):
+        return _run(agent, build_jd_task(agent, jd_text), JobCriteria)
 
 
 def score_resume(criteria: JobCriteria, parsed: ParsedDocument) -> ResumeScoreDraft:
     agent = build_resume_scorer()
-    return _run(agent, build_score_task(agent, criteria, parsed), ResumeScoreDraft)
+    with calls_for("resume_scorer", parsed.source_file):
+        return _run(agent, build_score_task(agent, criteria, parsed), ResumeScoreDraft)
 
 
 def design_interview(criteria: JobCriteria, score: CandidateScore) -> InterviewKit:
     agent = build_interview_designer()
-    return _run(agent, build_interview_task(agent, criteria, score), InterviewKit)
+    with calls_for("interview_designer", score.source_file):
+        return _run(agent, build_interview_task(agent, criteria, score), InterviewKit)
 
 
 def draft_outreach(
     criteria: JobCriteria, score: CandidateScore, decision: str
 ) -> OutreachEmail:
     agent = build_outreach_drafter()
-    return _run(agent, build_outreach_task(agent, criteria, score, decision), OutreachEmail)
+    with calls_for("outreach_drafter", score.source_file):
+        return _run(agent, build_outreach_task(agent, criteria, score, decision), OutreachEmail)
 
 
 def tracker_guidance(score: CandidateScore, stage: str) -> TrackerGuidance:
     agent = build_tracker()
-    return _run(agent, build_tracker_task(agent, score, stage), TrackerGuidance)
+    with calls_for("tracker", score.source_file):
+        return _run(agent, build_tracker_task(agent, score, stage), TrackerGuidance)

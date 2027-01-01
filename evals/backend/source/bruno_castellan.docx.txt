@@ -1,0 +1,17 @@
+Bruno Castellan
+Software Engineer | bruno.castellan@example.com | Lisbon, Portugal
+
+SUMMARY
+Five years on server-side systems for a ticketing marketplace.
+
+EXPERIENCE
+Software Engineer, Boxofis (2019 - 2024)
+- Wrote and ran the seat reservation service in Django; JSON endpoints used by web, iOS and 40 resellers.
+- Tuned slow queries and indexes on Aurora Postgres during on-sale peaks.
+- Built OCI container images for all team services and ran them on EKS.
+- Replaced nightly batch jobs with RabbitMQ consumers.
+- Kept a unit and integration suite of 1,900 pytest cases green; no release went out without it.
+- Wrote the incident reports for the team and followed up on the actions.
+
+EDUCATION
+MSc Informatics, University of Porto

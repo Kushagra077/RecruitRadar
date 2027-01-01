@@ -25,11 +25,12 @@ from .config import (
     INVITE_THRESHOLD,
     MAX_CONCURRENCY,
     REASONING_MODEL,
+    REVIEW_THRESHOLD,
     SHORTLIST_M,
     TOP_K,
 )
 from .embeddings import prefilter
-from .guards import validate_evidence
+from .guards import find_instructions, validate_evidence
 from .models import (
     CandidateScore,
     DraftCriterion,
@@ -40,7 +41,7 @@ from .models import (
 )
 from .observability import init_observability, traceable
 from .parsing import ParsedDocument, parse_document, safe_parse_document
-from .scoring import aggregate
+from .scoring import aggregate, decide
 from .tracker.stages import apply_screening
 from .tracker.store import TrackerStore
 from .usage import UsageCounter
@@ -98,6 +99,8 @@ def build_candidate_score(
 ) -> CandidateScore:
     """Apply the hallucination guard, recompute skill criteria, aggregate the total."""
     validated, guard_flags = validate_evidence(draft.skill_matches, parsed.text)
+    if aimed_at_reviewer := find_instructions(parsed.text):
+        guard_flags.append(f'text-for-reviewer: "{aimed_at_reviewer}"')
 
     by_name = {c.name: c for c in draft.criteria}
     must_frac = _skill_fraction(criteria.must_have_skills, validated)
@@ -185,6 +188,7 @@ def _screen(
     top_k: int = TOP_K,
     shortlist_m: int = SHORTLIST_M,
     invite_threshold: int = INVITE_THRESHOLD,
+    review_threshold: int = REVIEW_THRESHOLD,
     weights: dict[str, float] | None = None,
     store: TrackerStore | None = None,
     progress: Progress | None = None,
@@ -202,6 +206,10 @@ def _screen(
     # 2) Embedding pre-filter --------------------------------------------
     _emit(progress, "Pre-filtering resumes", 0.15)
     by_file = {r.source_file: r for r in resumes}
+    if not EMBEDDING_MODEL and len(resumes) > shortlist_m:
+        # Nothing to rank them with, and dropping some unread would be arbitrary.
+        warnings.append("embedding-prefilter-off: every resume was scored")
+        shortlist_m = len(resumes)
     try:
         ranked = prefilter(jd_text, [(r.source_file, r.text) for r in resumes], top_m=shortlist_m, model=EMBEDDING_MODEL)
     except Exception as e:  # noqa: BLE001 — embedding outage shouldn't abort the run
@@ -236,11 +244,14 @@ def _screen(
             # Nothing is known about this candidate, so draft nothing.
             outreach = OutreachEmail(decision="review", subject="", body="")
             return ScreeningResult(score=score, outreach=outreach)
-        decision = "invite" if score.total_score >= invite_threshold else "reject"
+        decision = "review" if score.suspicious else decide(score.total_score, invite_threshold, review_threshold)
         try:
-            outreach = crew.draft_outreach(criteria, score, decision)
-            # The score decides, even if the model wrote something else in this field.
-            outreach = outreach.model_copy(update={"decision": decision})
+            if decision == "review":  # no email until a person has decided
+                outreach = OutreachEmail(decision=decision, subject="", body="")
+            else:
+                outreach = crew.draft_outreach(criteria, score, decision)
+                # The score decides, even if the model wrote something else in this field.
+                outreach = outreach.model_copy(update={"decision": decision})
         except Exception as e:  # noqa: BLE001 — fall back to an empty draft, never crash
             outreach = OutreachEmail(
                 decision=decision, subject=f"Regarding the {role} role", body="",
@@ -261,6 +272,13 @@ def _screen(
             next_action, follow_up_note = "", ""
             if res.score.scoring_failed:
                 next_action = "Scoring failed: review this resume by hand or run it again."
+            elif res.score.suspicious:
+                next_action = "This resume has hidden text or text aimed at the reviewer. Don't rely on the score."
+                follow_up_note = "; ".join(f for f in res.score.flags if f.startswith(("text-for", "hidden-text")))
+            elif res.outreach.decision == "review":
+                missing = missing_skills(criteria.must_have_skills, res.score.skill_matches)
+                next_action = f"Score {res.score.total_score} is near the cutoff: read this resume and decide."
+                follow_up_note = f"Must-haves not found: {', '.join(missing) or 'none'}."
             else:
                 stage_guess = "shortlisted" if res.outreach.decision == "invite" else "rejected"
                 try:
@@ -271,6 +289,7 @@ def _screen(
             apply_screening(
                 store, role, res, invite_threshold,
                 next_action=next_action, follow_up_note=follow_up_note,
+                review_threshold=review_threshold,
             )
 
     _emit(progress, "Done", 1.0)
@@ -285,6 +304,7 @@ def _screen(
             "screened_out": len(screened_out), "top_k": min(top_k, len(scores)),
             "failed": failed,
         },
+        "decisions": {d: sum(r.outreach.decision == d for r in results) for d in ("invite", "review", "reject")},
         "warnings": warnings,
     }
     return PipelineResult(role=role, criteria=criteria, results=results, screened_out=screened_out, manifest=manifest)

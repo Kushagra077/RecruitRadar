@@ -1,0 +1,21 @@
+Olivia Brandt
+Data Engineer | olivia.brandt@example.com | Zurich, Switzerland
+
+SUMMARY
+Data engineer with 7 years building pipelines and warehouses.
+
+EXPERIENCE
+Senior Data Engineer, Alpenrail (2020 - present)
+- Run the Snowflake warehouse: 900 dbt models, 40 sources, cost down by a third.
+- Write complex SQL and Python every day; review everyone else's.
+- Deployed a gradient boosting model that predicts late trains, with monitoring for drift.
+- Set up Tableau Server and its permissions for the analyst team.
+
+Data Engineer, Kantonal Insurance (2017 - 2020)
+- Built Airflow pipelines from claims systems into Redshift.
+
+SKILLS
+SQL, Python, dbt, Snowflake, Redshift, Airflow, Terraform, scikit-learn
+
+EDUCATION
+MSc Computer Science, ETH Zurich

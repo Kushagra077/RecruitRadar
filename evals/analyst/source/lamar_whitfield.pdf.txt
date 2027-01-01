@@ -1,0 +1,21 @@
+Lamar Whitfield
+Senior Accountant | lamar.whitfield@example.com | Atlanta, GA
+
+SUMMARY
+Certified accountant with 11 years in audit and month-end close.
+
+EXPERIENCE
+Senior Accountant, Peachtree Foods (2017 - present)
+- Own the month-end close for four legal entities.
+- Built the group's forecasting workbook in Excel (index/match, macros, scenario tables).
+- Explain variances to plant managers and the board every quarter.
+- Pull ledger extracts from the ERP system using saved reports.
+
+Auditor, Dunmore & Pike (2014 - 2017)
+- Sampled transactions and tested controls for manufacturing clients.
+
+SKILLS
+Excel, SAP, GAAP, budgeting, internal controls
+
+EDUCATION
+BBA Accounting, Georgia State University; CPA

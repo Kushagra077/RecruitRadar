@@ -53,7 +53,9 @@ class ResumeScoreDraft(BaseModel):
     """Exact structured output the Resume Scorer agent must return."""
 
     candidate_name: str
-    criteria: list[DraftCriterion]
+    # Only a hint in the schema, not a check: without it a small local model that is held
+    # to the schema can repeat the same criteria until it runs out of room.
+    criteria: list[DraftCriterion] = Field(json_schema_extra={"minItems": 4, "maxItems": 4})
     skill_matches: list[SkillMatch]
     summary: str
 
@@ -84,6 +86,12 @@ class CandidateScore(BaseModel):
         """The 0 means "not scored", so it must not lead to a rejection."""
         return any(f.startswith("scoring-failed:") for f in self.flags)
 
+    @property
+    def suspicious(self) -> bool:
+        """The resume has text aimed at the reviewer, or text a person can't see. The score
+        can't be trusted in either direction, so a person decides."""
+        return any(f.startswith(("text-for-reviewer:", "hidden-text:")) for f in self.flags)
+
 
 # --- Interview kit ---------------------------------------------------------
 
@@ -103,7 +111,8 @@ class InterviewKit(BaseModel):
 
 
 class OutreachEmail(BaseModel):
-    # "review" is set in code when scoring failed; no email is drafted for it.
+    # "review" is set in code when scoring failed or the score is near the cutoff. No email
+    # is drafted for it, because a person has not decided yet.
     decision: Literal["invite", "reject", "review"]
     subject: str
     body: str

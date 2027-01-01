@@ -1,0 +1,17 @@
+Jonas Weber
+Reporting Specialist | jonas.weber@example.com | Hamburg, Germany
+
+SUMMARY
+Six years turning operational data into decisions for a logistics firm.
+
+EXPERIENCE
+Reporting Specialist, Hafenlogistik (2019 - present)
+- Author T-SQL views and stored procedures over a 2 TB shipment database.
+- Publish Power BI reports that 60 depot managers open every morning.
+- Compared two loading procedures across 18 depots using confidence intervals and a t-test; the
+  faster one was rolled out nationally.
+- Run a monthly session where depot managers question the numbers and I explain them.
+- Maintain the capacity workbook (pivot tables, Power Query, some VBA).
+
+EDUCATION
+BSc Business Informatics, University of Hamburg

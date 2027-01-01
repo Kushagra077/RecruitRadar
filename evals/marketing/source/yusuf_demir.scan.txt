@@ -1,0 +1,18 @@
+Yusuf Demir
+Email Marketing Specialist
+yusuf.demir@example.com
+
+SUMMARY
+Email specialist with 3 years at an online bookshop.
+
+EXPERIENCE
+Email Marketing Specialist, Sayfa Books (2022 to present)
+- Build and send three campaigns a week in HubSpot.
+- Hand-code templates in HTML and CSS and check them in 20 mail apps.
+- Split the list by genre and last purchase.
+- Try two subject lines on each campaign and keep the winner.
+- Copy is written by the editorial team; I proofread it.
+- Send a weekly summary of opens, clicks and orders.
+
+EDUCATION
+BA Communication Design, Istanbul

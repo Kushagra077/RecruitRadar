@@ -1,0 +1,22 @@
+Grace Umeh
+Full Stack JavaScript Engineer | grace.umeh@example.com | Toronto, Canada
+
+SUMMARY
+Engineer with 6 years building web products from database to browser.
+
+EXPERIENCE
+Senior Engineer, Loopcart (2020 - present)
+- Built the order and checkout API in Node.js and TypeScript (REST and GraphQL).
+- Run MySQL and Redis in production for 2 million monthly orders.
+- Containerised the monolith with Docker and split out three services.
+- Jest and Cypress tests on every pull request.
+- Deploy to AWS Lambda and ECS; on call one week in five.
+
+Engineer, Pixelbarn (2018 - 2020)
+- React front ends and Express back ends for retail clients.
+
+SKILLS
+TypeScript, JavaScript, Node.js, MySQL, Redis, Docker, AWS. Currently learning Python.
+
+EDUCATION
+BEng Computer Engineering, University of Waterloo
